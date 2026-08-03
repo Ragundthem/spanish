@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Charlemos — aprende español</title>
+<style>
+  :root {
+    --ink: #1B2E2E;
+    --bg: #EFE7D8;
+    --panel: #FFFFFF;
+    --teal: #14514F;
+    --papaya: #E8703A;
+    --sage: #8FA88C;
+    --gold: #D8A13A;
+    --line: #D8CBB0;
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); padding: 20px 16px 60px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  header { margin-bottom: 14px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); font-weight: 600; }
+  h1 { font-family: var(--font-display); font-size: 32px; margin: 4px 0 2px; color: var(--teal); }
+  .sub { font-size: 14.5px; color: #4b5a55; margin: 0; }
+
+  .errbox { background: #FBEAE3; border: 1px solid var(--papaya); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: #7a3a24; margin-bottom: 14px; font-family: monospace; white-space: pre-wrap; display: none; }
+  .errbox.show { display: block; }
+
+  .statbar { display: flex; gap: 10px; margin: 16px 0; }
+  .stat { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: center; }
+  .stat .num { font-size: 20px; font-weight: 700; color: var(--papaya); font-family: var(--font-display); }
+  .stat .lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7873; margin-top: 2px; }
+  .stat.streak .num { color: var(--gold); }
+  .stat.level .num { color: var(--teal); }
+
+  .modes { display: flex; gap: 6px; margin: 4px 0 4px; background: var(--panel); padding: 4px; border-radius: 12px; border: 1px solid var(--line); }
+  .mode-btn { flex: 1; text-align: center; padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; color: #4b5a55; }
+  .mode-btn.active { background: var(--teal); color: white; }
+
+  .tabs { display: flex; gap: 8px; margin: 16px 0; flex-wrap: wrap; align-items: center; }
+  .tab { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; cursor: pointer; color: var(--ink); position: relative; }
+  .tab.active { background: var(--papaya); color: white; border-color: var(--papaya); }
+  .tab.locked { color: #b7bfb9; cursor: not-allowed; }
+  .tab.done::after { content: "✓"; margin-left: 5px; color: var(--sage); }
+  .tab.active.done::after { color: white; }
+
+  .review-tab {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gold);
+    background: #FCF3E0; font-size: 13px; cursor: pointer; color: var(--gold);
+    font-weight: 700;
+  }
+  .review-tab.active { background: var(--gold); color: white; }
+  .review-tab .badge { background: var(--gold); color: white; border-radius: 999px; padding: 1px 7px; font-size: 11px; margin-left: 4px; }
+  .review-tab.active .badge { background: white; color: var(--gold); }
+  .review-front { text-align: center; padding: 26px 16px 10px; }
+  .review-source { font-size: 11px; color: var(--sage); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+  .review-answer { background: #FBF8F1; border-radius: 12px; padding: 16px; margin: 16px 0; text-align: left; display: none; }
+  .review-answer.show { display: block; }
+  .review-answer .en { font-size: 15px; margin-bottom: 6px; }
+  .review-answer .ex { font-size: 13px; color: var(--teal); }
+  .grade-row { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+  button.grade-no { background: none; border: 1px solid var(--papaya); color: var(--papaya); padding: 10px 16px; border-radius: 10px; font-size: 13.5px; cursor: pointer; }
+  button.grade-yes { background: var(--sage); border: none; color: white; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; cursor: pointer; font-weight: 600; }
+  .review-empty { text-align: center; padding: 30px 16px; color: #4b5a55; }
+
+  .thread { background: var(--panel); border-radius: 18px; padding: 22px 22px 26px; border: 1px solid var(--line); box-shadow: 0 2px 0 var(--line); }
+  .scene-label { font-size: 12px; color: var(--sage); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+
+  .vocab-card { text-align: center; padding: 30px 20px; }
+  .vocab-es { font-family: var(--font-display); font-size: 30px; color: var(--teal); margin-bottom: 8px; }
+  .vocab-en { font-size: 16px; color: #4b5a55; margin-bottom: 10px; }
+  .vocab-tip { font-size: 13px; color: var(--sage); font-style: italic; }
+  .vocab-dots { display: flex; justify-content: center; gap: 6px; margin: 16px 0; }
+  .vdot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+  .vdot.on { background: var(--papaya); }
+
+  .bubble-them { background: #EFE7D8; border-radius: 14px 14px 14px 4px; padding: 12px 16px; max-width: 85%; font-size: 16px; margin-bottom: 6px; }
+  .bubble-them .translation { font-size: 12.5px; color: #6b7873; margin-top: 4px; font-style: italic; display: none; }
+  .show-translations .bubble-them .translation { display: block; }
+  .prompt-en { font-size: 13.5px; color: #6b7873; margin: 14px 0 10px; display: none; }
+  .show-prompt-en .prompt-en { display: block; }
+  .prompt-es { font-size: 13.5px; color: #6b7873; margin: 14px 0 10px; display: none; font-style: italic; }
+  .show-prompt-es .prompt-es { display: block; }
+
+  .builder { min-height: 54px; border: 2px dashed var(--line); border-radius: 12px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-bottom: 14px; background: #FBF8F1; }
+  .builder.filled { border-style: solid; border-color: var(--sage); }
+  .chip { padding: 8px 12px; border-radius: 8px; font-size: 15px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); user-select: none; transition: transform .08s ease; }
+  .chip:active { transform: scale(0.96); }
+  .bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .bank .chip.used { opacity: 0.35; pointer-events: none; }
+  .placed { background: var(--teal); color: white; border-color: var(--teal); }
+
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button.primary { background: var(--papaya); color: white; border: none; padding: 11px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ghost { background: none; border: 1px solid var(--line); padding: 10px 14px; border-radius: 10px; font-size: 13px; cursor: pointer; color: var(--ink); }
+  button.speak { background: none; border: 1px solid var(--sage); padding: 6px 11px; border-radius: 10px; font-size: 12.5px; cursor: pointer; color: var(--teal); }
+
+  .feedback { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 14.5px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #E7EFE2; border: 1px solid var(--sage); }
+  .feedback.bad { background: #FBEAE3; border: 1px solid var(--papaya); }
+  .feedback .note { color: #4b5a55; margin-top: 8px; font-size: 13.5px; }
+  .feedback .xp { color: var(--gold); font-weight: 700; font-size: 12.5px; margin-top: 6px; }
+
+  .complete-screen { text-align: center; padding: 20px 10px; }
+  .complete-screen .big { font-family: var(--font-display); font-size: 26px; color: var(--teal); margin-bottom: 6px; }
+
+  .nav { display: flex; justify-content: space-between; margin-top: 20px; }
+  .nav button { background: none; border: none; color: var(--teal); font-weight: 600; cursor: pointer; font-size: 14px; }
+  .nav button:disabled { color: #b7bfb9; cursor: not-allowed; }
+  footer { margin-top: 26px; font-size: 12.5px; color: #8b9490; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Aprende español</div>
+    <h1>Charlemos</h1>
+    <p class="sub">Aprende vocabulario real, luego úsalo en conversación de verdad.</p>
+  </header>
+
+  <div class="errbox" id="errbox"></div>
+
+  <div class="statbar">
+    <div class="stat level"><div class="num" id="statLevel">1</div><div class="lbl">Nivel</div></div>
+    <div class="stat"><div class="num" id="statXp">0</div><div class="lbl">XP</div></div>
+    <div class="stat streak"><div class="num" id="statStreak">0</div><div class="lbl">🔥 Racha</div></div>
+  </div>
+
+  <div class="modes" id="modes"></div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="thread" id="threadRoot"></div>
+
+  <div class="nav" id="navRow">
+    <button id="prevBtn" type="button">&larr; Anterior</button>
+    <button id="nextBtn" type="button">Siguiente &rarr;</button>
+  </div>
+
+  <footer>Tu progreso se guarda automáticamente en tu cuenta.</footer>
+</div>
+
+<script>
+'use strict';
+
+function showError(err) {
+  try {
+    const box = document.getElementById('errbox');
+    box.classList.add('show');
+    box.textContent = 'Algo falló: ' + (err && err.message ? err.message : String(err));
+    console.error(err);
+  } catch (e2) { /* nothing more we can do */ }
+}
+window.addEventListener('error', (e) => showError(e.error || e.message));
+
+const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida'];
+
+const DATA = {
+  cero: {
+    label: "0 · Primeras palabras",
+    vocab: [
+      { es: "Hola", en: "Hi / Hello", tip: "The 'H' is always silent in Spanish." },
+      { es: "Buenos días", en: "Good morning", tip: "Literally 'good days' — used until roughly midday." },
+      { es: "Me llamo...", en: "My name is...", tip: "Literally 'I call myself...'" },
+      { es: "Sí / No", en: "Yes / No", tip: "Sí has an accent — without it, 'si' means 'if'." },
+      { es: "Un poco", en: "A little", tip: "One of the most useful softening phrases you'll ever use." },
+      { es: "Soy de...", en: "I am from...", tip: "Uses 'ser' — origin is permanent, so never 'estoy de'." },
+      { es: "Quiero...", en: "I want...", tip: "Add 'por favor' to make any request polite." },
+      { es: "Por favor / Gracias", en: "Please / Thank you", tip: "" }
+    ],
+    scenes: [
+      { scene: "Saludar por primera vez", them: "¡Hola!", themEn: "Hi!", promptEn: "Say: Hi! Good morning.", promptEs: "Responde con un saludo.", bank: ["Hola.", "Buenos", "días.", "Adiós", "Gracias", "No"], answer: ["Hola.", "Buenos", "días."], note: "\"Buenos días\" = good morning. Greetings change by time of day: días, tardes, noches." },
+      { scene: "Decir tu nombre", them: "¿Cómo te llamas?", themEn: "What's your name?", promptEn: "Say: My name is ___ (use your own name).", promptEs: "Di tu nombre.", bank: ["Me", "llamo", "...", "Soy", "de", "aquí"], answer: ["Me", "llamo", "..."], note: "Replace \"...\" with your actual name when you say it out loud." },
+      { scene: "Decir sí o no", them: "¿Hablas inglés?", themEn: "Do you speak English?", promptEn: "Say: Yes, a little.", promptEs: "Responde sí o no.", bank: ["Sí,", "un", "poco.", "No,", "nada.", "mal"], answer: ["Sí,", "un", "poco."], note: "\"Un poco\" softens any admission — you'll use this constantly." },
+      { scene: "Decir de dónde eres", them: "¿De dónde eres?", themEn: "Where are you from?", promptEn: "Say: I'm from the United States.", promptEs: "Di de dónde eres.", bank: ["Soy", "de", "Estados", "Unidos.", "Estoy", "bien"], answer: ["Soy", "de", "Estados", "Unidos."], note: "\"Soy de\" uses \"ser\" — origin is permanent, always ser, never estar." },
+      { scene: "Pedir algo simple", them: "¿Qué quieres?", themEn: "What do you want?", promptEn: "Say: I want water, please.", promptEs: "Pide algo de tomar.", bank: ["Quiero", "agua,", "por", "favor.", "café", "nunca"], answer: ["Quiero", "agua,", "por", "favor."], note: "\"Quiero\" + noun is the simplest way to ask for anything." }
+    ]
+  },
+  saludos: {
+    label: "1 · Cómo estás",
+    vocab: [
+      { es: "Estoy...", en: "I am... (feeling/state)", tip: "Different from 'soy' — estar is for temporary states, feelings, locations." },
+      { es: "Bien / Mal", en: "Well / Bad", tip: "" },
+      { es: "¿Y tú?", en: "And you?", tip: "Bounces a question right back." },
+      { es: "¿Qué tal?", en: "How's it going?", tip: "Casual, very common between friends." },
+      { es: "Bastante", en: "Pretty / Quite", tip: "e.g. 'bastante bien' = pretty good." },
+      { es: "Ocupado/a", en: "Busy", tip: "Ends in -o for a man speaking, -a for a woman speaking." },
+      { es: "Cansado/a", en: "Tired", tip: "" }
+    ],
+    scenes: [
+      { scene: "Ves a un amigo por la mañana", them: "¡Hola! ¿Cómo estás hoy?", themEn: "Hi! How are you today?", promptEn: "Say: I'm well, thanks. And you?", promptEs: "Responde y devuelve la pregunta.", bank: ["Estoy", "bien,", "gracias.", "¿Y", "tú?", "mal", "clase", "trabajo"], answer: ["Estoy", "bien,", "gracias.", "¿Y", "tú?"], note: "\"Estoy\" is used for feelings/states — not \"soy.\"" },
+      { scene: "Un amigo te pregunta por tu semana", them: "¿Qué tal tu semana?", themEn: "How's your week going?", promptEn: "Say: Pretty good, a little busy.", promptEs: "Describe tu semana.", bank: ["Bastante", "bien,", "un", "poco", "ocupado.", "mal", "triste", "cansado"], answer: ["Bastante", "bien,", "un", "poco", "ocupado."], note: "\"Un poco\" softens the word right after it." }
+    ]
+  },
+  sentimientos: {
+    label: "2 · Cómo se siente alguien",
+    vocab: [
+      { es: "Está bien", en: "It's okay", tip: "" },
+      { es: "Estoy aquí para ti", en: "I'm here for you", tip: "Warm, supportive phrase between close friends or family." },
+      { es: "¿Cómo te sientes?", en: "How do you feel?", tip: "Uses the reflexive verb 'sentirse'." },
+      { es: "¿Quieres hablar de eso?", en: "Do you want to talk about it?", tip: "" },
+      { es: "Entiendo", en: "I understand", tip: "" },
+      { es: "Solo / Sola", en: "Alone", tip: "Changes with the gender of the person you're speaking to." }
+    ],
+    scenes: [
+      { scene: "Un amigo llega decaído", them: "Hoy no tengo ganas de hablar.", themEn: "I don't feel like talking today.", promptEn: "Say: That's okay. I'm here for you.", promptEs: "Ofrece tu apoyo.", bank: ["Está", "bien.", "Estoy", "aquí", "para", "ti.", "Vámonos", "ahora", "adiós"], answer: ["Está", "bien.", "Estoy", "aquí", "para", "ti."], note: "\"Estoy aquí para ti\" — literally \"I'm here for you.\"" },
+      { scene: "Quieres saber cómo se siente alguien", them: "...", themEn: "(silence)", promptEn: "Ask: How do you feel? Do you want to talk about it?", promptEs: "Pregunta cómo se siente.", bank: ["¿Cómo", "te", "sientes?", "¿Quieres", "hablar", "de", "eso?", "rápido", "nunca"], answer: ["¿Cómo", "te", "sientes?", "¿Quieres", "hablar", "de", "eso?"], note: "\"¿Cómo te sientes?\" uses the reflexive \"sentirse.\"" },
+      { scene: "Alguien comparte un problema difícil", them: "Tengo un problema muy difícil en casa.", themEn: "I have a really hard problem at home.", promptEn: "Say: I understand. You're not alone.", promptEs: "Muestra que entiendes.", bank: ["Entiendo.", "No", "estás", "solo.", "sola", "Vete", "ahora", "problema"], answer: ["Entiendo.", "No", "estás", "solo."], note: "\"Solo/sola\" changes with the gender of the person you're speaking to." }
+    ]
+  },
+  cotidiano: {
+    label: "3 · Conversación cotidiana",
+    vocab: [
+      { es: "¿Qué quieres tomar?", en: "What do you want to drink?", tip: "" },
+      { es: "Un café", en: "A coffee", tip: "" },
+      { es: "¿De dónde eres?", en: "Where are you from?", tip: "" },
+      { es: "Estados Unidos", en: "United States", tip: "" }
+    ],
+    scenes: [
+      { scene: "En un café en Colombia", them: "¿Qué quieres tomar?", themEn: "What do you want to drink?", promptEn: "Say: I want a coffee, please.", promptEs: "Pide una bebida.", bank: ["Quiero", "un", "café,", "por", "favor.", "agua", "nunca", "tarde"], answer: ["Quiero", "un", "café,", "por", "favor."], note: "\"Quiero\" + noun is the simplest way to order something." },
+      { scene: "Conociendo a alguien nuevo", them: "¿De dónde eres?", themEn: "Where are you from?", promptEn: "Say: I'm from the United States. And you?", promptEs: "Di de dónde eres y pregunta también.", bank: ["Soy", "de", "Estados", "Unidos.", "¿Y", "tú?", "estoy", "nunca"], answer: ["Soy", "de", "Estados", "Unidos.", "¿Y", "tú?"], note: "\"Soy de\" uses \"ser\" for origin." }
+    ]
+  },
+  numeros: {
+    label: "4 · Números",
+    vocab: [
+      { es: "uno, dos, tres", en: "one, two, three", tip: "", example: "Tengo tres hermanos. (I have three siblings.)" },
+      { es: "cuatro, cinco, seis", en: "four, five, six", tip: "", example: "Son las cinco. (It's five o'clock.)" },
+      { es: "siete, ocho, nueve, diez", en: "seven, eight, nine, ten", tip: "", example: "Trabajo ocho horas. (I work eight hours.)" },
+      { es: "¿Cuántos años tienes?", en: "How old are you?", tip: "Literally \"how many years do you have\" — age uses 'tener', not 'ser'." },
+      { es: "Tengo... años", en: "I am ... years old", tip: "Always use 'tengo' (I have) for age in Spanish." },
+      { es: "¿Cuál es tu número?", en: "What's your number?", tip: "" }
+    ],
+    scenes: [
+      { scene: "Alguien pregunta tu edad", them: "¿Cuántos años tienes?", themEn: "How old are you?", promptEn: "Say: I am 25 years old.", promptEs: "Di tu edad.", bank: ["Tengo", "veinticinco", "años.", "Soy", "veinte", "nunca"], answer: ["Tengo", "veinticinco", "años."], note: "Age uses \"tener\" (to have) in Spanish, not \"ser\" like in English." },
+      { scene: "Pidiendo un número de teléfono", them: "¿Cuál es tu número?", themEn: "What's your number?", promptEn: "Say: My number is 5-5-5.", promptEs: "Da tu número.", bank: ["Mi", "número", "es", "cinco,", "cinco,", "cinco.", "nunca"], answer: ["Mi", "número", "es", "cinco,", "cinco,", "cinco."], note: "Phone numbers are usually said digit by digit in casual conversation." },
+      { scene: "Contando cosas", them: "¿Cuántos hermanos tienes?", themEn: "How many siblings do you have?", promptEn: "Say: I have three siblings.", promptEs: "Di cuántos tienes.", bank: ["Tengo", "tres", "hermanos.", "Soy", "dos", "nunca"], answer: ["Tengo", "tres", "hermanos."], note: "\"Tengo\" (I have) + number + noun is the pattern for counting anything you possess." }
+    ]
+  },
+  familia: {
+    label: "5 · La familia",
+    vocab: [
+      { es: "la madre / el padre", en: "mother / father", tip: "", example: "Mi madre vive en Colombia. (My mother lives in Colombia.)" },
+      { es: "el hermano / la hermana", en: "brother / sister", tip: "", example: "Mi hermana es doctora. (My sister is a doctor.)" },
+      { es: "el hijo / la hija", en: "son / daughter", tip: "", example: "Tengo un hijo y una hija. (I have a son and a daughter.)" },
+      { es: "los abuelos", en: "grandparents", tip: "", example: "Mis abuelos son de Puerto Rico. (My grandparents are from Puerto Rico.)" },
+      { es: "el esposo / la esposa", en: "husband / wife", tip: "", example: "Mi esposa trabaja aquí. (My wife works here.)" },
+      { es: "Tengo una familia grande/pequeña", en: "I have a big/small family", tip: "" }
+    ],
+    scenes: [
+      { scene: "Hablando de tu familia", them: "¿Cómo es tu familia?", themEn: "What's your family like?", promptEn: "Say: I have a small family.", promptEs: "Describe tu familia.", bank: ["Tengo", "una", "familia", "pequeña.", "grande", "nunca"], answer: ["Tengo", "una", "familia", "pequeña."], note: "\"Tengo\" (I have) is used to describe what you possess, including family." },
+      { scene: "Presentando a alguien", them: "¿Quién es él?", themEn: "Who is he?", promptEn: "Say: He is my brother.", promptEs: "Presenta a tu hermano.", bank: ["Es", "mi", "hermano.", "hermana", "padre", "nunca"], answer: ["Es", "mi", "hermano."], note: "\"Mi\" (my) doesn't change for gender of the noun's owner — only for singular/plural." },
+      { scene: "Preguntando por los padres", them: "¿Viven tus padres aquí?", themEn: "Do your parents live here?", promptEn: "Say: Yes, my mother and my father live here.", promptEs: "Responde sobre tus padres.", bank: ["Sí,", "mi", "madre", "y", "mi", "padre", "viven", "aquí.", "nunca"], answer: ["Sí,", "mi", "madre", "y", "mi", "padre", "viven", "aquí."], note: "\"Viven\" (they live) — third person plural of vivir, a regular -ir verb." }
+    ]
+  },
+  rutina: {
+    label: "6 · Rutina diaria",
+    vocab: [
+      { es: "Me levanto", en: "I get up", tip: "Reflexive verb — \"me\" means the action is done to yourself." },
+      { es: "Como / Bebo", en: "I eat / I drink", tip: "-er verbs; yo form ends in -o." },
+      { es: "Trabajo / Estudio", en: "I work / I study", tip: "" },
+      { es: "Duermo", en: "I sleep", tip: "" },
+      { es: "Por la mañana / tarde / noche", en: "in the morning / afternoon / at night", tip: "" }
+    ],
+    scenes: [
+      { scene: "Describiendo tu mañana", them: "¿A qué hora te levantas?", themEn: "What time do you get up?", promptEn: "Say: I get up at seven in the morning.", promptEs: "Di tu hora.", bank: ["Me", "levanto", "a", "las", "siete", "de", "la", "mañana.", "nunca"], answer: ["Me", "levanto", "a", "las", "siete", "de", "la", "mañana."], note: "\"Me levanto\" is reflexive — you're doing the action of getting (yourself) up." },
+      { scene: "Hablando de tu día", them: "¿Qué haces por la tarde?", themEn: "What do you do in the afternoon?", promptEn: "Say: I work and then I study.", promptEs: "Describe tu tarde.", bank: ["Trabajo", "y", "después", "estudio.", "duermo", "nunca"], answer: ["Trabajo", "y", "después", "estudio."], note: "\"Después\" = afterward/then — connects two actions in sequence." },
+      { scene: "Antes de dormir", them: "¿A qué hora duermes?", themEn: "What time do you sleep?", promptEn: "Say: I sleep at eleven at night.", promptEs: "Di tu hora de dormir.", bank: ["Duermo", "a", "las", "once", "de", "la", "noche.", "nunca"], answer: ["Duermo", "a", "las", "once", "de", "la", "noche."], note: "\"Duermo\" is an irregular -ir verb (o→ue stem change), but the ending pattern is standard." }
+    ]
+  },
+  comida: {
+    label: "7 · Comida y restaurante",
+    vocab: [
+      { es: "el desayuno / almuerzo / cena", en: "breakfast / lunch / dinner", tip: "" },
+      { es: "Quisiera...", en: "I would like...", tip: "More polite than \"quiero\" — great for ordering." },
+      { es: "la cuenta, por favor", en: "the check, please", tip: "" },
+      { es: "¿Qué recomienda?", en: "What do you recommend?", tip: "" },
+      { es: "Está delicioso/a", en: "It's delicious", tip: "" }
+    ],
+    scenes: [
+      { scene: "Pidiendo en un restaurante", them: "¿Qué desea ordenar?", themEn: "What would you like to order?", promptEn: "Say: I would like the chicken, please.", promptEs: "Pide tu comida.", bank: ["Quisiera", "el", "pollo,", "por", "favor.", "quiero", "nunca"], answer: ["Quisiera", "el", "pollo,", "por", "favor."], note: "\"Quisiera\" is the polite, softer version of \"quiero\" — great for restaurants." },
+      { scene: "Pidiendo una recomendación", them: "¿Qué recomienda usted?", themEn: "What do you recommend?", promptEn: "Ask: What do you recommend?", promptEs: "Haz la misma pregunta.", bank: ["¿Qué", "recomienda", "usted?", "nunca", "quiero"], answer: ["¿Qué", "recomienda", "usted?"], note: "\"Usted\" (formal you) is common with waitstaff you don't know." },
+      { scene: "Terminando la comida", them: "¿Todo bien?", themEn: "Everything good?", promptEn: "Say: Yes, it's delicious. The check, please.", promptEs: "Termina la comida y pide la cuenta.", bank: ["Sí,", "está", "delicioso.", "La", "cuenta,", "por", "favor.", "nunca"], answer: ["Sí,", "está", "delicioso.", "La", "cuenta,", "por", "favor."], note: "\"Está delicioso\" uses \"estar\" — taste/quality-in-the-moment, a classic estar use case." }
+    ]
+  }
+};
+
+let currentMode = 'en';
+let track = ORDER[0];
+let sceneIdx = 0;
+let vocabIdx = 0;
+let placed = [];
+let checked = false;
+let inReview = false;
+let reviewQueue = [];
+let reviewPos = 0;
+let reviewRevealed = false;
+
+let progress = { xp: 0, streak: 0, lastActiveDate: null, unlockedUpTo: 0, phase: {}, doneTracks: [], reviewState: {} };
+
+const modesEl = document.getElementById('modes');
+const tabsEl = document.getElementById('tabs');
+const threadRoot = document.getElementById('threadRoot');
+const navRow = document.getElementById('navRow');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const statXp = document.getElementById('statXp');
+const statLevel = document.getElementById('statLevel');
+const statStreak = document.getElementById('statStreak');
+
+const MODES = [
+  { key: 'en', label: 'Inglés → Español' },
+  { key: 'es', label: 'Solo español' },
+  { key: 'trans', label: 'Español + traducción' }
+];
+
+// ---- date helpers (ISO, zero-padded, reliable across browsers) ----
+function isoDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+function todayStr() { return isoDate(new Date()); }
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return isoDate(d);
+}
+function diffDays(aStr, bStr) {
+  const a = new Date(aStr + 'T00:00:00');
+  const b = new Date(bStr + 'T00:00:00');
+  return Math.round((b - a) / 86400000);
+}
+
+// Leitner-style spaced repetition intervals (days), backed by spacing-effect research
+const SRS_INTERVALS = [1, 2, 4, 7, 14, 30];
+
+function updateStreak() {
+  const today = todayStr();
+  if (progress.lastActiveDate === today) return;
+  if (!progress.lastActiveDate) {
+    progress.streak = 1;
+  } else {
+    const diff = diffDays(progress.lastActiveDate, today);
+    progress.streak = (diff === 1) ? progress.streak + 1 : 1;
+  }
+  progress.lastActiveDate = today;
+}
+
+function waitForStorage(maxWaitMs) {
+  return new Promise(resolve => {
+    const start = Date.now();
+    (function poll() {
+      if (window.storage || Date.now() - start > maxWaitMs) return resolve(!!window.storage);
+      setTimeout(poll, 50);
+    })();
+  });
+}
+
+async function loadProgress() {
+  try {
+    const ready = await waitForStorage(1500);
+    if (ready && window.storage) {
+      const res = await window.storage.get('charlemos-progress-v4', false);
+      if (res && res.value) {
+        const loaded = JSON.parse(res.value);
+        progress = Object.assign(progress, loaded);
+        if (!progress.reviewState) progress.reviewState = {};
+      }
+    }
+  } catch (e) { /* first run or storage unavailable */ }
+  updateStreak();
+  saveProgress();
+  renderStats();
+}
+
+async function saveProgress() {
+  try {
+    if (window.storage) await window.storage.set('charlemos-progress-v4', JSON.stringify(progress), false);
+  } catch (e) { /* best effort */ }
+}
+
+function renderStats() {
+  statXp.textContent = progress.xp;
+  statLevel.textContent = Math.floor(progress.xp / 100) + 1;
+  statStreak.textContent = progress.streak;
+}
+
+function applyModeClasses() {
+  threadRoot.classList.remove('show-prompt-en', 'show-prompt-es', 'show-translations');
+  if (currentMode === 'en') threadRoot.classList.add('show-prompt-en');
+  else if (currentMode === 'es') threadRoot.classList.add('show-prompt-es');
+  else if (currentMode === 'trans') threadRoot.classList.add('show-prompt-en', 'show-translations');
+}
+
+function renderModes() {
+  try {
+    modesEl.innerHTML = '';
+    MODES.forEach(m => {
+      const b = document.createElement('div');
+      b.className = 'mode-btn' + (m.key === currentMode ? ' active' : '');
+      b.textContent = m.label;
+      b.addEventListener('click', () => {
+        currentMode = m.key;
+        renderModes();
+        applyModeClasses();
+      });
+      modesEl.appendChild(b);
+    });
+  } catch (e) { showError(e); }
+}
+
+// ---- review pool: seed items whenever a lesson is completed ----
+function seedReviewForTrack(trackKey) {
+  DATA[trackKey].vocab.forEach((v, i) => {
+    const key = trackKey + '|' + i;
+    if (!progress.reviewState[key]) {
+      progress.reviewState[key] = { box: 0, due: todayStr() };
+    }
+  });
+}
+
+function buildDueQueue() {
+  const today = todayStr();
+  const due = [];
+  Object.keys(progress.reviewState).forEach(key => {
+    const entry = progress.reviewState[key];
+    if (entry.due <= today) {
+      const [tk, idxStr] = key.split('|');
+      const idx = parseInt(idxStr, 10);
+      if (DATA[tk] && DATA[tk].vocab[idx]) {
+        due.push({ key, trackKey: tk, v: DATA[tk].vocab[idx] });
+      }
+    }
+  });
+  // shuffle
+  for (let i = due.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = due[i]; due[i] = due[j]; due[j] = tmp;
+  }
+  return due;
+}
+
+function renderTabs() {
+  try {
+    tabsEl.innerHTML = '';
+    ORDER.forEach((key, idx) => {
+      const t = document.createElement('div');
+      const locked = idx > progress.unlockedUpTo;
+      const done = progress.doneTracks.includes(key);
+      t.className = 'tab' + (!inReview && key === track ? ' active' : '') + (locked ? ' locked' : '') + (done ? ' done' : '');
+      t.textContent = (locked ? '🔒 ' : '') + DATA[key].label;
+      t.addEventListener('click', () => {
+        if (locked) return;
+        inReview = false;
+        track = key; sceneIdx = 0; vocabIdx = 0;
+        if (!progress.phase[track]) progress.phase[track] = 'learn';
+        renderTabs();
+        render();
+      });
+      tabsEl.appendChild(t);
+    });
+
+    if (progress.doneTracks.length > 0) {
+      const dueCount = buildDueQueue().length;
+      const rt = document.createElement('div');
+      rt.className = 'review-tab' + (inReview ? ' active' : '');
+      rt.innerHTML = '🔁 Repaso' + (dueCount > 0 ? '<span class="badge">' + dueCount + '</span>' : '');
+      rt.addEventListener('click', () => {
+        inReview = true;
+        reviewQueue = buildDueQueue();
+        reviewPos = 0;
+        reviewRevealed = false;
+        renderTabs();
+        render();
+      });
+      tabsEl.appendChild(rt);
+    }
+  } catch (e) { showError(e); }
+}
+
+function speak(text) {
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'es-US'; u.rate = 0.92;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  } catch (e) { /* speech not available, non-fatal */ }
+}
+
+function phase() { return progress.phase[track] || 'learn'; }
+
+function render() {
+  try {
+    navRow.style.display = 'none';
+    if (inReview) { renderReview(); return; }
+    const p = phase();
+    if (p === 'learn') renderLearn();
+    else if (p === 'practice') renderPractice();
+    else renderComplete();
+  } catch (e) { showError(e); }
+}
+
+// ---- Review (spaced repetition) screen ----
+function renderReview() {
+  if (reviewPos >= reviewQueue.length) {
+    threadRoot.innerHTML =
+      '<div class="review-empty">' +
+        '<div style="font-size:40px;">🎉</div>' +
+        '<p><strong>¡Todo repasado por hoy!</strong></p>' +
+        '<p>Vuelve mañana para más repaso — la repetición espaciada funciona mejor con tiempo entre sesiones.</p>' +
+      '</div>';
+    return;
+  }
+  const item = reviewQueue[reviewPos];
+  reviewRevealed = false;
+  threadRoot.innerHTML =
+    '<div class="scene-label">Repaso · ' + (reviewPos + 1) + ' de ' + reviewQueue.length + '</div>' +
+    '<div class="review-front">' +
+      '<div class="review-source">' + DATA[item.trackKey].label + '</div>' +
+      '<div class="vocab-es">' + item.v.es + '</div>' +
+      '<div style="margin-top:10px;"><button class="speak" id="reviewSpeak" type="button">🔊 Escuchar</button></div>' +
+    '</div>' +
+    '<div class="review-answer" id="reviewAnswer">' +
+      '<div class="en">' + item.v.en + '</div>' +
+      (item.v.example ? '<div class="ex">' + item.v.example + '</div>' : '') +
+      (item.v.tip ? '<div class="ex" style="color:#6b7873;font-style:italic;">' + item.v.tip + '</div>' : '') +
+    '</div>' +
+    '<div class="actions" style="justify-content:center;" id="reviewActions">' +
+      '<button class="primary" id="revealBtn" type="button">Mostrar respuesta</button>' +
+    '</div>';
+
+  document.getElementById('reviewSpeak').addEventListener('click', () => speak(item.v.es));
+  document.getElementById('revealBtn').addEventListener('click', () => {
+    document.getElementById('reviewAnswer').classList.add('show');
+    document.getElementById('reviewActions').innerHTML =
+      '<div class="grade-row">' +
+        '<button class="grade-no" id="gradeNo" type="button">No lo sabía</button>' +
+        '<button class="grade-yes" id="gradeYes" type="button">Lo sabía ✅</button>' +
+      '</div>';
+    document.getElementById('gradeNo').addEventListener('click', () => gradeReview(item, false));
+    document.getElementById('gradeYes').addEventListener('click', () => gradeReview(item, true));
+  });
+}
+
+function gradeReview(item, knewIt) {
+  try {
+    const entry = progress.reviewState[item.key];
+    if (knewIt) {
+      entry.box = Math.min(entry.box + 1, SRS_INTERVALS.length - 1);
+      progress.xp += 3;
+    } else {
+      entry.box = 0;
+      progress.xp += 1;
+    }
+    entry.due = addDays(todayStr(), SRS_INTERVALS[entry.box]);
+    saveProgress();
+    renderStats();
+    reviewPos++;
+    renderTabs();
+    renderReview();
+  } catch (e) { showError(e); }
+}
+
+function renderLearn() {
+  navRow.style.display = 'none';
+  const v = DATA[track].vocab[vocabIdx];
+  threadRoot.innerHTML =
+    '<div class="scene-label">Aprende — ' + DATA[track].label + '</div>' +
+    '<div class="vocab-card">' +
+      '<div class="vocab-es">' + v.es + '</div>' +
+      '<div class="vocab-en">' + v.en + '</div>' +
+      (v.example ? '<div class="vocab-tip" style="color:#14514F;font-style:normal;margin-bottom:6px;">' + v.example + '</div>' : '') +
+      (v.tip ? '<div class="vocab-tip">' + v.tip + '</div>' : '') +
+      '<div style="margin-top:14px;"><button class="speak" id="vocabSpeak" type="button">🔊 Escuchar</button></div>' +
+      '<div class="vocab-dots">' + DATA[track].vocab.map((_, i) => '<div class="vdot' + (i===vocabIdx?' on':'') + '"></div>').join('') + '</div>' +
+    '</div>' +
+    '<div class="actions" style="justify-content:center;">' +
+      '<button class="primary" id="vocabNext" type="button">' + (vocabIdx === DATA[track].vocab.length - 1 ? 'Empezar práctica →' : 'Siguiente →') + '</button>' +
+    '</div>';
+
+  document.getElementById('vocabSpeak').addEventListener('click', () => speak(v.es));
+  document.getElementById('vocabNext').addEventListener('click', () => {
+    try {
+      if (vocabIdx < DATA[track].vocab.length - 1) { vocabIdx++; renderLearn(); }
+      else { progress.phase[track] = 'practice'; saveProgress(); sceneIdx = 0; render(); }
+    } catch (e) { showError(e); }
+  });
+}
+
+function renderPractice() {
+  navRow.style.display = 'flex';
+  const s = DATA[track].scenes[sceneIdx];
+  placed = []; checked = false;
+
+  threadRoot.innerHTML =
+    '<div class="scene-label">' + s.scene + '</div>' +
+    '<div class="bubble-them">' +
+      '<div>' + s.them + '</div>' +
+      '<div class="translation">' + s.themEn + '</div>' +
+      '<button class="speak" id="speakThemBtn" type="button" style="margin-top:8px;">🔊 Escuchar</button>' +
+    '</div>' +
+    '<div class="prompt-en">' + s.promptEn + '</div>' +
+    '<div class="prompt-es">' + s.promptEs + '</div>' +
+    '<div class="builder" id="builder"></div>' +
+    '<div class="bank" id="bank"></div>' +
+    '<div class="actions">' +
+      '<button class="primary" id="checkBtn" type="button">Revisar</button>' +
+      '<button class="ghost" id="clearBtn" type="button">Borrar</button>' +
+    '</div>' +
+    '<div class="feedback" id="feedback"></div>';
+
+  applyModeClasses();
+
+  const bankEl = document.getElementById('bank');
+  const builderEl = document.getElementById('builder');
+  const shuffled = s.bank.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+  }
+
+  function drawBuilder() {
+    builderEl.innerHTML = '';
+    builderEl.className = 'builder' + (placed.length ? ' filled' : '');
+    placed.forEach((word, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'chip placed';
+      chip.textContent = word;
+      chip.addEventListener('click', () => { placed.splice(i, 1); drawBuilder(); });
+      builderEl.appendChild(chip);
+    });
+  }
+
+  shuffled.forEach(word => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = word;
+    chip.dataset.word = word;
+    chip.addEventListener('click', () => {
+      if (checked || chip.classList.contains('used')) return;
+      placed.push(word);
+      chip.classList.add('used');
+      drawBuilder();
+    });
+    bankEl.appendChild(chip);
+  });
+
+  drawBuilder();
+
+  document.getElementById('speakThemBtn').addEventListener('click', () => speak(s.them));
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    if (checked) return;
+    placed = [];
+    bankEl.querySelectorAll('.chip').forEach(c => c.classList.remove('used'));
+    drawBuilder();
+  });
+  document.getElementById('checkBtn').addEventListener('click', () => {
+    try {
+      const correct = JSON.stringify(placed) === JSON.stringify(s.answer);
+      checked = true;
+      const fb = document.getElementById('feedback');
+      fb.classList.add('show');
+      if (correct) {
+        fb.classList.add('good'); fb.classList.remove('bad');
+        progress.xp += 10; saveProgress(); renderStats();
+        fb.innerHTML = '<strong>¡Correcto!</strong> "' + s.answer.join(' ') + '"<div class="note">' + s.note + '</div><div class="xp">+10 XP</div>';
+        speak(s.answer.join(' '));
+      } else {
+        fb.classList.add('bad'); fb.classList.remove('good');
+        fb.innerHTML = '<strong>Casi.</strong> Respuesta correcta: "' + s.answer.join(' ') + '"<div class="note">' + s.note + '</div>';
+      }
+    } catch (e) { showError(e); }
+  });
+
+  prevBtn.disabled = sceneIdx === 0;
+  nextBtn.disabled = false;
+  nextBtn.textContent = sceneIdx === DATA[track].scenes.length - 1 ? 'Terminar lección →' : 'Siguiente →';
+}
+
+function renderComplete() {
+  navRow.style.display = 'none';
+  const hasNext = ORDER.indexOf(track) < ORDER.length - 1;
+  threadRoot.innerHTML =
+    '<div class="complete-screen">' +
+      '<div class="big">¡Lección completa! 🎉</div>' +
+      '<p>Has terminado "' + DATA[track].label + '". Su vocabulario ahora está en tu Repaso diario.</p>' +
+      '<div class="actions" style="justify-content:center; margin-top:14px;">' +
+        '<button class="ghost" id="reviewBtn" type="button">Repasar lección</button>' +
+        (hasNext ? '<button class="primary" id="nextLessonBtn" type="button">Siguiente lección →</button>' : '') +
+      '</div>' +
+    '</div>';
+
+  document.getElementById('reviewBtn').addEventListener('click', () => {
+    progress.phase[track] = 'practice'; sceneIdx = 0; render();
+  });
+  const nb = document.getElementById('nextLessonBtn');
+  if (nb) nb.addEventListener('click', () => {
+    const idx = ORDER.indexOf(track);
+    track = ORDER[idx + 1];
+    progress.unlockedUpTo = Math.max(progress.unlockedUpTo, idx + 1);
+    if (!progress.phase[track]) progress.phase[track] = 'learn';
+    vocabIdx = 0; sceneIdx = 0;
+    saveProgress(); renderTabs(); render();
+  });
+}
+
+prevBtn.addEventListener('click', () => { if (sceneIdx > 0) { sceneIdx--; renderPractice(); } });
+nextBtn.addEventListener('click', () => {
+  try {
+    if (sceneIdx < DATA[track].scenes.length - 1) { sceneIdx++; renderPractice(); }
+    else {
+      if (!progress.doneTracks.includes(track)) {
+        progress.doneTracks.push(track);
+        progress.unlockedUpTo = Math.max(progress.unlockedUpTo, ORDER.indexOf(track) + 1);
+        seedReviewForTrack(track);
+      }
+      progress.phase[track] = 'done';
+      saveProgress(); renderTabs(); render();
+    }
+  } catch (e) { showError(e); }
+});
+
+try {
+  renderModes();
+  applyModeClasses();
+  renderTabs();
+  loadProgress().then(() => {
+    if (!progress.phase[track]) progress.phase[track] = 'learn';
+    renderTabs();
+    render();
+  }).catch(showError);
+} catch (e) { showError(e); }
+</script></body></html>
