@@ -156,7 +156,7 @@ function showError(err) {
 }
 window.addEventListener('error', (e) => showError(e.error || e.message));
 
-const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida'];
+const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida', 'pasatiempos', 'decompras'];
 
 const DATA = {
   cero: {
@@ -288,16 +288,51 @@ const DATA = {
   }
 };
 
+
+DATA.pasatiempos = {
+  label: "8 · Los pasatiempos",
+  vocab: [
+    { es: "el fútbol / el baloncesto", en: "soccer / basketball", tip: "", example: "Juego al fútbol los sábados. (I play soccer on Saturdays.)" },
+    { es: "practicar deportes", en: "to play sports", tip: "", example: "Me gusta practicar deportes. (I like to play sports.)" },
+    { es: "pasear / ir de excursión", en: "to take a walk / to go hiking", tip: "" },
+    { es: "el fin de semana", en: "the weekend", tip: "", example: "¿Qué vas a hacer el fin de semana? (What are you going to do this weekend?)" },
+    { es: "favorito/a", en: "favorite", tip: "", example: "Mi deporte favorito es el béisbol. (My favorite sport is baseball.)" },
+    { es: "Voy a + [infinitivo]", en: "I'm going to + [verb]", tip: "ir + a + infinitive is how you talk about future plans — like English 'going to.'" },
+    { es: "¿Quieres...?", en: "Do you want...?", tip: "Used to invite someone to do something." }
+  ],
+  scenes: [
+    { scene: "Alguien pregunta tus planes", them: "¿Qué vas a hacer el fin de semana?", themEn: "What are you going to do this weekend?", promptEn: "Say: I'm going to play soccer.", promptEs: "Di tu plan.", bank: ["Voy", "a", "jugar", "al", "fútbol.", "juego", "nunca"], answer: ["Voy", "a", "jugar", "al", "fútbol."], note: "\"Voy a\" + infinitive (jugar) = \"I'm going to play\" — the standard way to talk about future plans." },
+    { scene: "Una invitación", them: "¿Quieres ir de excursión conmigo?", themEn: "Do you want to go hiking with me?", promptEn: "Say: Yes, I'd like that a lot.", promptEs: "Acepta la invitación.", bank: ["Sí,", "me", "gustaría", "mucho.", "no", "nunca"], answer: ["Sí,", "me", "gustaría", "mucho."], note: "\"Me gustaría\" (I would like) is a softer, more polite version of \"quiero\" — great for accepting invitations." },
+    { scene: "Hablando de deportes favoritos", them: "¿Cuál es tu deporte favorito?", themEn: "What's your favorite sport?", promptEn: "Say: My favorite sport is basketball.", promptEs: "Di tu deporte favorito.", bank: ["Mi", "deporte", "favorito", "es", "el", "baloncesto.", "nunca"], answer: ["Mi", "deporte", "favorito", "es", "el", "baloncesto."], note: "\"Mi deporte favorito es...\" is a direct, simple pattern you can reuse for any favorite (comida, película, etc.)." }
+  ]
+};
+
+DATA.decompras = {
+  label: "9 · ¡De compras!",
+  vocab: [
+    { es: "la tienda / el precio", en: "the store / the price", tip: "" },
+    { es: "barato/a / caro/a", en: "cheap / expensive", tip: "", example: "Esta camisa es muy cara. (This shirt is very expensive.)" },
+    { es: "¿Cuánto cuesta?", en: "How much does it cost?", tip: "" },
+    { es: "Cuesta...", en: "It costs...", tip: "", example: "Cuesta treinta dólares. (It costs thirty dollars.)" },
+    { es: "pagar en efectivo / con tarjeta", en: "to pay in cash / by card", tip: "" },
+    { es: "una rebaja", en: "a sale/discount", tip: "" }
+  ],
+  scenes: [
+    { scene: "Preguntando el precio", them: "¿Cuánto cuesta esta camisa?", themEn: "How much does this shirt cost?", promptEn: "Say: It costs thirty dollars.", promptEs: "Di el precio.", bank: ["Cuesta", "treinta", "dólares.", "es", "nunca"], answer: ["Cuesta", "treinta", "dólares."], note: "\"Cuesta\" (it costs) comes from \"costar\" — used constantly when shopping." },
+    { scene: "En la caja", them: "¿Cómo va a pagar?", themEn: "How are you going to pay?", promptEn: "Say: I'm going to pay with card.", promptEs: "Di cómo vas a pagar.", bank: ["Voy", "a", "pagar", "con", "tarjeta.", "nunca", "efectivo"], answer: ["Voy", "a", "pagar", "con", "tarjeta."], note: "Same \"voy a\" + infinitive pattern from pasatiempos — it works for any future action, not just plans with friends." },
+    { scene: "Hay una rebaja", them: "Esta tienda tiene una rebaja hoy.", themEn: "This store has a sale today.", promptEn: "Say: Great! I like cheap things.", promptEs: "Reacciona a la noticia.", bank: ["¡Qué", "bueno!", "Me", "gustan", "las", "cosas", "baratas.", "nunca"], answer: ["¡Qué", "bueno!", "Me", "gustan", "las", "cosas", "baratas."], note: "\"Las cosas baratas\" (cheap things) — \"baratas\" agrees in gender/number with \"cosas\" (feminine plural)." }
+  ]
+};
 let currentMode = 'en';
 let track = ORDER[0];
 let sceneIdx = 0;
 let vocabIdx = 0;
-let placed = [];
+let placed = [];       // array of {word, bankPos}
+let chipElements = []; // DOM refs for current practice bank, indexed by bankPos
 let checked = false;
 let inReview = false;
 let reviewQueue = [];
 let reviewPos = 0;
-let reviewRevealed = false;
 
 let progress = { xp: 0, streak: 0, lastActiveDate: null, unlockedUpTo: 0, phase: {}, doneTracks: [], reviewState: {} };
 
@@ -316,6 +351,58 @@ const MODES = [
   { key: 'es', label: 'Solo español' },
   { key: 'trans', label: 'Español + traducción' }
 ];
+
+// ---- UI chrome text, responds to mode (fixes: buttons stayed Spanish in every mode) ----
+const UI_STRINGS = {
+  en: {
+    listen: '🔊 Listen', check: 'Check', clear: 'Clear', tryAgain: '🔄 Try again',
+    next: 'Next →', prev: '← Previous', startPractice: 'Start practice →',
+    finishLesson: 'Finish lesson →', reviewLesson: 'Review lesson', nextLessonBtn: 'Next lesson →',
+    showAnswer: 'Show answer', knewIt: 'I knew it ✅', didntKnow: "I didn't know it",
+    correct: 'Correct!', almost: 'Almost. Correct answer:'
+  },
+  es: {
+    listen: '🔊 Escuchar', check: 'Revisar', clear: 'Borrar', tryAgain: '🔄 Intentar de nuevo',
+    next: 'Siguiente →', prev: '← Anterior', startPractice: 'Empezar práctica →',
+    finishLesson: 'Terminar lección →', reviewLesson: 'Repasar lección', nextLessonBtn: 'Siguiente lección →',
+    showAnswer: 'Mostrar respuesta', knewIt: 'Lo sabía ✅', didntKnow: 'No lo sabía',
+    correct: '¡Correcto!', almost: 'Casi. Respuesta correcta:'
+  }
+};
+function uiLang() { return currentMode === 'en' ? 'en' : 'es'; }
+function T() { return UI_STRINGS[uiLang()]; }
+
+// Re-applies just button/label text without tearing down chip state (so switching
+// mode mid-exercise doesn't wipe what the user already built).
+function applyChromeLabels() {
+  const t = T();
+  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  if (inReview) {
+    setText('reviewSpeak', t.listen);
+    setText('revealBtn', t.showAnswer);
+    setText('gradeYes', t.knewIt);
+    setText('gradeNo', t.didntKnow);
+    return;
+  }
+  const p = phase();
+  if (p === 'learn') {
+    setText('vocabSpeak', t.listen);
+    const last = vocabIdx === DATA[track].vocab.length - 1;
+    setText('vocabNext', last ? t.startPractice : t.next);
+    setText('vocabPrev', t.prev);
+  } else if (p === 'practice') {
+    setText('speakThemBtn', t.listen);
+    setText('checkBtn', t.check);
+    setText('clearBtn', t.clear);
+    setText('tryAgainBtn', t.tryAgain);
+    const last = sceneIdx === DATA[track].scenes.length - 1;
+    nextBtn.textContent = last ? t.finishLesson : t.next;
+    prevBtn.textContent = t.prev;
+  } else if (p === 'done') {
+    setText('reviewBtn', t.reviewLesson);
+    setText('nextLessonBtn', t.nextLessonBtn);
+  }
+}
 
 // ---- date helpers (ISO, zero-padded, reliable across browsers) ----
 function isoDate(d) {
@@ -336,7 +423,6 @@ function diffDays(aStr, bStr) {
   return Math.round((b - a) / 86400000);
 }
 
-// Leitner-style spaced repetition intervals (days), backed by spacing-effect research
 const SRS_INTERVALS = [1, 2, 4, 7, 14, 30];
 
 function updateStreak() {
@@ -365,24 +451,54 @@ async function loadProgress() {
   try {
     const ready = await waitForStorage(1500);
     if (ready && window.storage) {
-      const res = await window.storage.get('charlemos-progress-v4', false);
+      const res = await window.storage.get('charlemos-progress-v5', false);
       if (res && res.value) {
         const loaded = JSON.parse(res.value);
         progress = Object.assign(progress, loaded);
         if (!progress.reviewState) progress.reviewState = {};
+      } else {
+        // migrate from older save key if present, so a bug fix doesn't wipe real progress
+        const legacy = await window.storage.get('charlemos-progress-v4', false).catch(() => null);
+        if (legacy && legacy.value) {
+          const loaded = JSON.parse(legacy.value);
+          progress = Object.assign(progress, loaded);
+          if (!progress.reviewState) progress.reviewState = {};
+        }
       }
     }
   } catch (e) { /* first run or storage unavailable */ }
   updateStreak();
-  saveProgress();
+  await saveProgress();
   renderStats();
 }
 
-async function saveProgress() {
+// Fix: saves silently could fail with no retry, worsening any transient storage
+// hiccup (e.g. right when a tab is backgrounded). Retry a couple of times.
+async function saveProgress(retries) {
+  if (retries === undefined) retries = 2;
   try {
-    if (window.storage) await window.storage.set('charlemos-progress-v4', JSON.stringify(progress), false);
-  } catch (e) { /* best effort */ }
+    if (window.storage) {
+      const res = await window.storage.set('charlemos-progress-v5', JSON.stringify(progress), false);
+      if (!res && retries > 0) {
+        await new Promise(r => setTimeout(r, 200));
+        return saveProgress(retries - 1);
+      }
+    }
+  } catch (e) {
+    if (retries > 0) {
+      await new Promise(r => setTimeout(r, 200));
+      return saveProgress(retries - 1);
+    }
+    showError(e);
+  }
 }
+
+// Fix: force a save when the tab is backgrounded/closed, so checking your phone
+// mid-session can't lose progress that hadn't been written yet.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveProgress();
+});
+window.addEventListener('pagehide', () => saveProgress());
 
 function renderStats() {
   statXp.textContent = progress.xp;
@@ -408,13 +524,13 @@ function renderModes() {
         currentMode = m.key;
         renderModes();
         applyModeClasses();
+        applyChromeLabels(); // fix: button text now updates immediately with mode, without wiping current attempt
       });
       modesEl.appendChild(b);
     });
   } catch (e) { showError(e); }
 }
 
-// ---- review pool: seed items whenever a lesson is completed ----
 function seedReviewForTrack(trackKey) {
   DATA[trackKey].vocab.forEach((v, i) => {
     const key = trackKey + '|' + i;
@@ -437,7 +553,6 @@ function buildDueQueue() {
       }
     }
   });
-  // shuffle
   for (let i = due.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     const tmp = due[i]; due[i] = due[j]; due[j] = tmp;
@@ -474,7 +589,6 @@ function renderTabs() {
         inReview = true;
         reviewQueue = buildDueQueue();
         reviewPos = 0;
-        reviewRevealed = false;
         renderTabs();
         render();
       });
@@ -483,11 +597,12 @@ function renderTabs() {
   } catch (e) { showError(e); }
 }
 
+// Fix: speech was too fast/unclear — slowed down further.
 function speak(text) {
   try {
     if (!('speechSynthesis' in window)) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'es-US'; u.rate = 0.92;
+    u.lang = 'es-US'; u.rate = 0.78; u.pitch = 1;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
   } catch (e) { /* speech not available, non-fatal */ }
@@ -506,8 +621,8 @@ function render() {
   } catch (e) { showError(e); }
 }
 
-// ---- Review (spaced repetition) screen ----
 function renderReview() {
+  const t = T();
   if (reviewPos >= reviewQueue.length) {
     threadRoot.innerHTML =
       '<div class="review-empty">' +
@@ -518,13 +633,12 @@ function renderReview() {
     return;
   }
   const item = reviewQueue[reviewPos];
-  reviewRevealed = false;
   threadRoot.innerHTML =
     '<div class="scene-label">Repaso · ' + (reviewPos + 1) + ' de ' + reviewQueue.length + '</div>' +
     '<div class="review-front">' +
       '<div class="review-source">' + DATA[item.trackKey].label + '</div>' +
       '<div class="vocab-es">' + item.v.es + '</div>' +
-      '<div style="margin-top:10px;"><button class="speak" id="reviewSpeak" type="button">🔊 Escuchar</button></div>' +
+      '<div style="margin-top:10px;"><button class="speak" id="reviewSpeak" type="button">' + t.listen + '</button></div>' +
     '</div>' +
     '<div class="review-answer" id="reviewAnswer">' +
       '<div class="en">' + item.v.en + '</div>' +
@@ -532,16 +646,17 @@ function renderReview() {
       (item.v.tip ? '<div class="ex" style="color:#6b7873;font-style:italic;">' + item.v.tip + '</div>' : '') +
     '</div>' +
     '<div class="actions" style="justify-content:center;" id="reviewActions">' +
-      '<button class="primary" id="revealBtn" type="button">Mostrar respuesta</button>' +
+      '<button class="primary" id="revealBtn" type="button">' + t.showAnswer + '</button>' +
     '</div>';
 
   document.getElementById('reviewSpeak').addEventListener('click', () => speak(item.v.es));
   document.getElementById('revealBtn').addEventListener('click', () => {
     document.getElementById('reviewAnswer').classList.add('show');
+    const t2 = T();
     document.getElementById('reviewActions').innerHTML =
       '<div class="grade-row">' +
-        '<button class="grade-no" id="gradeNo" type="button">No lo sabía</button>' +
-        '<button class="grade-yes" id="gradeYes" type="button">Lo sabía ✅</button>' +
+        '<button class="grade-no" id="gradeNo" type="button">' + t2.didntKnow + '</button>' +
+        '<button class="grade-yes" id="gradeYes" type="button">' + t2.knewIt + '</button>' +
       '</div>';
     document.getElementById('gradeNo').addEventListener('click', () => gradeReview(item, false));
     document.getElementById('gradeYes').addEventListener('click', () => gradeReview(item, true));
@@ -567,9 +682,11 @@ function gradeReview(item, knewIt) {
   } catch (e) { showError(e); }
 }
 
+// Fix: no way to go back over a vocab card during the "learn" phase — added prev button.
 function renderLearn() {
   navRow.style.display = 'none';
   const v = DATA[track].vocab[vocabIdx];
+  const t = T();
   threadRoot.innerHTML =
     '<div class="scene-label">Aprende — ' + DATA[track].label + '</div>' +
     '<div class="vocab-card">' +
@@ -577,14 +694,18 @@ function renderLearn() {
       '<div class="vocab-en">' + v.en + '</div>' +
       (v.example ? '<div class="vocab-tip" style="color:#14514F;font-style:normal;margin-bottom:6px;">' + v.example + '</div>' : '') +
       (v.tip ? '<div class="vocab-tip">' + v.tip + '</div>' : '') +
-      '<div style="margin-top:14px;"><button class="speak" id="vocabSpeak" type="button">🔊 Escuchar</button></div>' +
+      '<div style="margin-top:14px;"><button class="speak" id="vocabSpeak" type="button">' + t.listen + '</button></div>' +
       '<div class="vocab-dots">' + DATA[track].vocab.map((_, i) => '<div class="vdot' + (i===vocabIdx?' on':'') + '"></div>').join('') + '</div>' +
     '</div>' +
     '<div class="actions" style="justify-content:center;">' +
-      '<button class="primary" id="vocabNext" type="button">' + (vocabIdx === DATA[track].vocab.length - 1 ? 'Empezar práctica →' : 'Siguiente →') + '</button>' +
+      '<button class="ghost" id="vocabPrev" type="button"' + (vocabIdx === 0 ? ' disabled' : '') + '>' + t.prev + '</button>' +
+      '<button class="primary" id="vocabNext" type="button">' + (vocabIdx === DATA[track].vocab.length - 1 ? t.startPractice : t.next) + '</button>' +
     '</div>';
 
   document.getElementById('vocabSpeak').addEventListener('click', () => speak(v.es));
+  document.getElementById('vocabPrev').addEventListener('click', () => {
+    if (vocabIdx > 0) { vocabIdx--; renderLearn(); }
+  });
   document.getElementById('vocabNext').addEventListener('click', () => {
     try {
       if (vocabIdx < DATA[track].vocab.length - 1) { vocabIdx++; renderLearn(); }
@@ -596,22 +717,23 @@ function renderLearn() {
 function renderPractice() {
   navRow.style.display = 'flex';
   const s = DATA[track].scenes[sceneIdx];
-  placed = []; checked = false;
+  const t = T();
+  placed = []; checked = false; chipElements = [];
 
   threadRoot.innerHTML =
     '<div class="scene-label">' + s.scene + '</div>' +
     '<div class="bubble-them">' +
       '<div>' + s.them + '</div>' +
       '<div class="translation">' + s.themEn + '</div>' +
-      '<button class="speak" id="speakThemBtn" type="button" style="margin-top:8px;">🔊 Escuchar</button>' +
+      '<button class="speak" id="speakThemBtn" type="button" style="margin-top:8px;">' + t.listen + '</button>' +
     '</div>' +
     '<div class="prompt-en">' + s.promptEn + '</div>' +
     '<div class="prompt-es">' + s.promptEs + '</div>' +
     '<div class="builder" id="builder"></div>' +
     '<div class="bank" id="bank"></div>' +
-    '<div class="actions">' +
-      '<button class="primary" id="checkBtn" type="button">Revisar</button>' +
-      '<button class="ghost" id="clearBtn" type="button">Borrar</button>' +
+    '<div class="actions" id="practiceActions">' +
+      '<button class="primary" id="checkBtn" type="button">' + t.check + '</button>' +
+      '<button class="ghost" id="clearBtn" type="button">' + t.clear + '</button>' +
     '</div>' +
     '<div class="feedback" id="feedback"></div>';
 
@@ -619,35 +741,44 @@ function renderPractice() {
 
   const bankEl = document.getElementById('bank');
   const builderEl = document.getElementById('builder');
-  const shuffled = s.bank.slice();
-  for (let i = shuffled.length - 1; i > 0; i--) {
+
+  // shuffle a list of {word, bankPos} so duplicate words (e.g. "cinco, cinco, cinco")
+  // are tracked by position, not by text — fixes the "can't reuse a word" bug.
+  const order = s.bank.map((word, i) => ({ word, bankPos: i }));
+  for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+    const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
   }
 
   function drawBuilder() {
     builderEl.innerHTML = '';
     builderEl.className = 'builder' + (placed.length ? ' filled' : '');
-    placed.forEach((word, i) => {
+    placed.forEach((p, i) => {
       const chip = document.createElement('div');
       chip.className = 'chip placed';
-      chip.textContent = word;
-      chip.addEventListener('click', () => { placed.splice(i, 1); drawBuilder(); });
+      chip.textContent = p.word;
+      chip.addEventListener('click', () => {
+        if (checked) return;
+        placed.splice(i, 1);
+        // fix: re-enable the exact source chip (by position), not by matching text
+        if (chipElements[p.bankPos]) chipElements[p.bankPos].classList.remove('used');
+        drawBuilder();
+      });
       builderEl.appendChild(chip);
     });
   }
 
-  shuffled.forEach(word => {
+  order.forEach(({ word, bankPos }) => {
     const chip = document.createElement('div');
     chip.className = 'chip';
     chip.textContent = word;
-    chip.dataset.word = word;
     chip.addEventListener('click', () => {
       if (checked || chip.classList.contains('used')) return;
-      placed.push(word);
+      placed.push({ word, bankPos });
       chip.classList.add('used');
       drawBuilder();
     });
+    chipElements[bankPos] = chip;
     bankEl.appendChild(chip);
   });
 
@@ -657,42 +788,67 @@ function renderPractice() {
   document.getElementById('clearBtn').addEventListener('click', () => {
     if (checked) return;
     placed = [];
-    bankEl.querySelectorAll('.chip').forEach(c => c.classList.remove('used'));
+    chipElements.forEach(c => c && c.classList.remove('used'));
     drawBuilder();
   });
+
+  // Fix: wrong answers used to be a dead end — no way to retry, only see the
+  // answer and move on. Now a wrong attempt offers an explicit retry.
   document.getElementById('checkBtn').addEventListener('click', () => {
     try {
-      const correct = JSON.stringify(placed) === JSON.stringify(s.answer);
-      checked = true;
+      const built = placed.map(p => p.word);
+      const correct = JSON.stringify(built) === JSON.stringify(s.answer);
       const fb = document.getElementById('feedback');
+      const t2 = T();
       fb.classList.add('show');
       if (correct) {
+        checked = true;
         fb.classList.add('good'); fb.classList.remove('bad');
         progress.xp += 10; saveProgress(); renderStats();
-        fb.innerHTML = '<strong>¡Correcto!</strong> "' + s.answer.join(' ') + '"<div class="note">' + s.note + '</div><div class="xp">+10 XP</div>';
+        fb.innerHTML = '<strong>' + t2.correct + '</strong> "' + s.answer.join(' ') + '"<div class="note">' + s.note + '</div><div class="xp">+10 XP</div>';
         speak(s.answer.join(' '));
+        document.getElementById('checkBtn').disabled = true;
       } else {
+        // do NOT lock the exercise — let them try again immediately
         fb.classList.add('bad'); fb.classList.remove('good');
-        fb.innerHTML = '<strong>Casi.</strong> Respuesta correcta: "' + s.answer.join(' ') + '"<div class="note">' + s.note + '</div>';
+        fb.innerHTML = '<strong>' + t2.almost + '</strong> "' + s.answer.join(' ') + '"<div class="note">' + s.note + '</div>';
+        const actions = document.getElementById('practiceActions');
+        if (!document.getElementById('tryAgainBtn')) {
+          const retryBtn = document.createElement('button');
+          retryBtn.className = 'primary';
+          retryBtn.id = 'tryAgainBtn';
+          retryBtn.type = 'button';
+          retryBtn.textContent = t2.tryAgain;
+          retryBtn.addEventListener('click', () => {
+            placed = [];
+            chipElements.forEach(c => c && c.classList.remove('used'));
+            drawBuilder();
+            fb.classList.remove('show');
+            retryBtn.remove();
+          });
+          actions.appendChild(retryBtn);
+        }
       }
     } catch (e) { showError(e); }
   });
 
   prevBtn.disabled = sceneIdx === 0;
   nextBtn.disabled = false;
-  nextBtn.textContent = sceneIdx === DATA[track].scenes.length - 1 ? 'Terminar lección →' : 'Siguiente →';
+  nextBtn.textContent = sceneIdx === DATA[track].scenes.length - 1 ? t.finishLesson : t.next;
+  prevBtn.textContent = t.prev;
 }
 
 function renderComplete() {
   navRow.style.display = 'none';
   const hasNext = ORDER.indexOf(track) < ORDER.length - 1;
+  const t = T();
   threadRoot.innerHTML =
     '<div class="complete-screen">' +
       '<div class="big">¡Lección completa! 🎉</div>' +
       '<p>Has terminado "' + DATA[track].label + '". Su vocabulario ahora está en tu Repaso diario.</p>' +
       '<div class="actions" style="justify-content:center; margin-top:14px;">' +
-        '<button class="ghost" id="reviewBtn" type="button">Repasar lección</button>' +
-        (hasNext ? '<button class="primary" id="nextLessonBtn" type="button">Siguiente lección →</button>' : '') +
+        '<button class="ghost" id="reviewBtn" type="button">' + t.reviewLesson + '</button>' +
+        (hasNext ? '<button class="primary" id="nextLessonBtn" type="button">' + t.nextLessonBtn + '</button>' : '') +
       '</div>' +
     '</div>';
 
@@ -736,4 +892,11 @@ try {
     render();
   }).catch(showError);
 } catch (e) { showError(e); }
+
+// Debug hook — if something ever breaks, open the browser console and run
+// window.__charlemosDebug.getState() to see exactly what's happening.
+window.__charlemosDebug = {
+  DATA, ORDER,
+  getState: () => ({ track, sceneIdx, vocabIdx, phase: phase(), inReview, progress, placed })
+};
 </script></body></html>
