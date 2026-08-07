@@ -156,7 +156,7 @@ function showError(err) {
 }
 window.addEventListener('error', (e) => showError(e.error || e.message));
 
-const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida', 'pasatiempos', 'decompras'];
+const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida', 'pasatiempos', 'decompras', 'lahora', 'gustos', 'preguntas'];
 
 const DATA = {
   cero: {
@@ -321,6 +321,54 @@ DATA.decompras = {
     { scene: "Preguntando el precio", them: "¿Cuánto cuesta esta camisa?", themEn: "How much does this shirt cost?", promptEn: "Say: It costs thirty dollars.", promptEs: "Di el precio.", bank: ["Cuesta", "treinta", "dólares.", "es", "nunca"], answer: ["Cuesta", "treinta", "dólares."], note: "\"Cuesta\" (it costs) comes from \"costar\" — used constantly when shopping." },
     { scene: "En la caja", them: "¿Cómo va a pagar?", themEn: "How are you going to pay?", promptEn: "Say: I'm going to pay with card.", promptEs: "Di cómo vas a pagar.", bank: ["Voy", "a", "pagar", "con", "tarjeta.", "nunca", "efectivo"], answer: ["Voy", "a", "pagar", "con", "tarjeta."], note: "Same \"voy a\" + infinitive pattern from pasatiempos — it works for any future action, not just plans with friends." },
     { scene: "Hay una rebaja", them: "Esta tienda tiene una rebaja hoy.", themEn: "This store has a sale today.", promptEn: "Say: Great! I like cheap things.", promptEs: "Reacciona a la noticia.", bank: ["¡Qué", "bueno!", "Me", "gustan", "las", "cosas", "baratas.", "nunca"], answer: ["¡Qué", "bueno!", "Me", "gustan", "las", "cosas", "baratas."], note: "\"Las cosas baratas\" (cheap things) — \"baratas\" agrees in gender/number with \"cosas\" (feminine plural)." }
+  ]
+};
+
+DATA.lahora = {
+  label: "10 · La hora",
+  vocab: [
+    { es: "¿Qué hora es?", en: "What time is it?", tip: "" },
+    { es: "Es la una / Son las dos", en: "It's one o'clock / It's two o'clock", tip: "\"Es\" only for one o'clock, \"son\" for every other hour." },
+    { es: "y media / y cuarto", en: "half past / quarter past", tip: "", example: "Son las tres y media. (It's three-thirty.)" },
+    { es: "menos cuarto", en: "quarter till", tip: "", example: "Es la una menos cuarto. (It's a quarter till one.)" },
+    { es: "de la mañana / tarde / noche", en: "in the morning / afternoon / at night", tip: "" }
+  ],
+  scenes: [
+    { scene: "Preguntando la hora", them: "¿Qué hora es?", themEn: "What time is it?", promptEn: "Say: It's three o'clock.", promptEs: "Di la hora.", bank: ["Son", "las", "tres.", "es", "nunca"], answer: ["Son", "las", "tres."], note: "\"Son las\" is used for every hour except one o'clock (\"es la una\")." },
+    { scene: "Preguntando a qué hora es la clase", them: "¿A qué hora es la clase?", themEn: "What time is the class?", promptEn: "Say: It's at nine in the morning.", promptEs: "Di la hora de la clase.", bank: ["Es", "a", "las", "nueve", "de", "la", "mañana.", "nunca"], answer: ["Es", "a", "las", "nueve", "de", "la", "mañana."], note: "\"A qué hora\" (at what time) needs \"a la/a las\" in the answer — different from just \"¿Qué hora es?\"" },
+    { scene: "Diciendo la media hora", them: "¿Qué hora es?", themEn: "What time is it?", promptEn: "Say: It's one-thirty.", promptEs: "Di la hora y media.", bank: ["Es", "la", "una", "y", "media.", "son", "nunca"], answer: ["Es", "la", "una", "y", "media."], note: "One o'clock always uses \"es la una,\" never \"son.\"" }
+  ]
+};
+
+DATA.gustos = {
+  label: "11 · Gustos",
+  vocab: [
+    { es: "Me gusta / Me gustan", en: "I like (singular thing) / I like (plural things)", tip: "Gustar agrees with the THING liked, not with you — this is the #1 trap for beginners." },
+    { es: "No me gusta", en: "I don't like", tip: "" },
+    { es: "¿Te gusta...?", en: "Do you like...?", tip: "" },
+    { es: "A mí me encanta", en: "I love (stronger than gustar)", tip: "", example: "Me encanta la música. (I love music.)" },
+    { es: "A él/ella le gusta", en: "He/she likes", tip: "\"Le\" replaces \"me/te\" when talking about someone else." }
+  ],
+  scenes: [
+    { scene: "Preguntando sobre el café", them: "¿Te gusta el café?", themEn: "Do you like coffee?", promptEn: "Say: Yes, I like it a lot.", promptEs: "Responde sobre el café.", bank: ["Sí,", "me", "gusta", "mucho.", "gustan", "nunca"], answer: ["Sí,", "me", "gusta", "mucho."], note: "\"El café\" is singular, so \"gusta\" — not \"gustan.\"" },
+    { scene: "Preguntando sobre los deportes", them: "¿Te gustan los deportes?", themEn: "Do you like sports?", promptEn: "Say: No, I don't like sports.", promptEs: "Responde sobre los deportes.", bank: ["No,", "no", "me", "gustan", "los", "deportes.", "gusta", "nunca"], answer: ["No,", "no", "me", "gustan", "los", "deportes."], note: "\"Los deportes\" is plural, so it needs \"gustan,\" matching the plural thing being liked." },
+    { scene: "Hablando de otra persona", them: "¿A tu hermana le gusta la música?", themEn: "Does your sister like music?", promptEn: "Say: Yes, she loves music.", promptEs: "Responde sobre tu hermana.", bank: ["Sí,", "le", "encanta", "la", "música.", "me", "nunca"], answer: ["Sí,", "le", "encanta", "la", "música."], note: "\"Le\" (not \"me\" or \"te\") because the liking belongs to someone else (tu hermana)." }
+  ]
+};
+
+DATA.preguntas = {
+  label: "12 · Preguntas",
+  vocab: [
+    { es: "¿Qué? / ¿Quién?", en: "What? / Who?", tip: "" },
+    { es: "¿Dónde? / ¿Cuándo?", en: "Where? / When?", tip: "" },
+    { es: "¿Cómo? / ¿Por qué?", en: "How? / Why?", tip: "" },
+    { es: "¿Cuánto/a? / ¿Cuál?", en: "How much? / Which?", tip: "" },
+    { es: "¿A qué hora?", en: "At what time?", tip: "" }
+  ],
+  scenes: [
+    { scene: "Alguien menciona algo sin explicar", them: "Tengo algo importante que decirte.", themEn: "I have something important to tell you.", promptEn: "Ask: What is it?", promptEs: "Pregunta qué es.", bank: ["¿Qué", "es?", "quién", "nunca"], answer: ["¿Qué", "es?"], note: "\"¿Qué?\" asks for a thing/explanation — the natural follow-up here." },
+    { scene: "Alguien menciona un lugar sin decir cuál", them: "Voy a un lugar especial este fin de semana.", themEn: "I'm going to a special place this weekend.", promptEn: "Ask: Where?", promptEs: "Pregunta dónde.", bank: ["¿Dónde?", "cuándo", "nunca"], answer: ["¿Dónde?"], note: "\"¿Dónde?\" asks specifically for a location." },
+    { scene: "Alguien anuncia que llega pronto", them: "Llego mañana.", themEn: "I arrive tomorrow.", promptEn: "Ask: At what time?", promptEs: "Pregunta la hora.", bank: ["¿A", "qué", "hora?", "dónde", "nunca"], answer: ["¿A", "qué", "hora?"], note: "\"¿A qué hora?\" is the specific version of \"when\" for a clock time, rather than just \"¿cuándo?\"" }
   ]
 };
 let currentMode = 'en';
