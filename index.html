@@ -163,112 +163,163 @@ const DATA = {
     label: "0 · Primeras palabras",
     vocab: [
       { es: "Hola", en: "Hi / Hello", tip: "The 'H' is always silent in Spanish." },
-      { es: "Buenos días", en: "Good morning", tip: "Literally 'good days' — used until roughly midday." },
-      { es: "Me llamo...", en: "My name is...", tip: "Literally 'I call myself...'" },
+      { es: "Buenos días / Buenas tardes / Buenas noches", en: "Good morning / afternoon / evening", tip: "Días until midday, tardes until dark, noches after — used for both hello and goodbye at night." },
+      { es: "Me llamo... / Mucho gusto", en: "My name is... / Nice to meet you", tip: "\"Mucho gusto\" literally means \"much pleasure\" — said right after learning someone's name." },
+      { es: "Igualmente", en: "Likewise", tip: "The reply to \"mucho gusto.\"" },
       { es: "Sí / No", en: "Yes / No", tip: "Sí has an accent — without it, 'si' means 'if'." },
-      { es: "Un poco", en: "A little", tip: "One of the most useful softening phrases you'll ever use." },
-      { es: "Soy de...", en: "I am from...", tip: "Uses 'ser' — origin is permanent, so never 'estoy de'." },
-      { es: "Quiero...", en: "I want...", tip: "Add 'por favor' to make any request polite." },
-      { es: "Por favor / Gracias", en: "Please / Thank you", tip: "" }
+      { es: "Un poco / Nada", en: "A little / Nothing, not at all", tip: "\"Nada\" as a reply can mean 'not at all' depending on context." },
+      { es: "Soy de... / ¿De dónde eres?", en: "I am from... / Where are you from?", tip: "Uses 'ser' — origin is permanent, so never 'estoy de'." },
+      { es: "Quiero... / Necesito...", en: "I want... / I need...", tip: "\"Necesito\" is stronger/more urgent than \"quiero\" — useful distinction in real situations." },
+      { es: "Por favor / Gracias / De nada", en: "Please / Thank you / You're welcome", tip: "" },
+      { es: "Perdón / Disculpe", en: "Sorry / Excuse me", tip: "\"Disculpe\" is a bit more formal — good for getting a stranger's attention." },
+      { es: "¿Hablas español?", en: "Do you speak Spanish?", tip: "" },
+      { es: "No entiendo / ¿Puede repetir?", en: "I don't understand / Can you repeat?", tip: "Two of the most useful survival phrases you'll ever learn — use them without embarrassment." }
     ],
     scenes: [
       { scene: "Saludar por primera vez", them: "¡Hola!", themEn: "Hi!", promptEn: "Say: Hi! Good morning.", promptEs: "Responde con un saludo.", bank: ["Hola.", "Buenos", "días.", "Adiós", "Gracias", "No"], answer: ["Hola.", "Buenos", "días."], note: "\"Buenos días\" = good morning. Greetings change by time of day: días, tardes, noches." },
       { scene: "Decir tu nombre", them: "¿Cómo te llamas?", themEn: "What's your name?", promptEn: "Say: My name is ___ (use your own name).", promptEs: "Di tu nombre.", bank: ["Me", "llamo", "...", "Soy", "de", "aquí"], answer: ["Me", "llamo", "..."], note: "Replace \"...\" with your actual name when you say it out loud." },
+      { scene: "Después de conocer a alguien", them: "Mucho gusto.", themEn: "Nice to meet you.", promptEn: "Say: Likewise.", promptEs: "Responde a la cortesía.", bank: ["Igualmente.", "Perdón.", "nunca"], answer: ["Igualmente."], note: "A short, automatic reply — almost always paired with \"mucho gusto.\"" },
       { scene: "Decir sí o no", them: "¿Hablas inglés?", themEn: "Do you speak English?", promptEn: "Say: Yes, a little.", promptEs: "Responde sí o no.", bank: ["Sí,", "un", "poco.", "No,", "nada.", "mal"], answer: ["Sí,", "un", "poco."], note: "\"Un poco\" softens any admission — you'll use this constantly." },
       { scene: "Decir de dónde eres", them: "¿De dónde eres?", themEn: "Where are you from?", promptEn: "Say: I'm from the United States.", promptEs: "Di de dónde eres.", bank: ["Soy", "de", "Estados", "Unidos.", "Estoy", "bien"], answer: ["Soy", "de", "Estados", "Unidos."], note: "\"Soy de\" uses \"ser\" — origin is permanent, always ser, never estar." },
-      { scene: "Pedir algo simple", them: "¿Qué quieres?", themEn: "What do you want?", promptEn: "Say: I want water, please.", promptEs: "Pide algo de tomar.", bank: ["Quiero", "agua,", "por", "favor.", "café", "nunca"], answer: ["Quiero", "agua,", "por", "favor."], note: "\"Quiero\" + noun is the simplest way to ask for anything." }
+      { scene: "Pedir algo simple", them: "¿Qué quieres?", themEn: "What do you want?", promptEn: "Say: I want water, please.", promptEs: "Pide algo de tomar.", bank: ["Quiero", "agua,", "por", "favor.", "café", "nunca"], answer: ["Quiero", "agua,", "por", "favor."], note: "\"Quiero\" + noun is the simplest way to ask for anything." },
+      { scene: "Pedir ayuda con más urgencia", them: "¿Qué necesitas?", themEn: "What do you need?", promptEn: "Say: I need help, please.", promptEs: "Pide ayuda.", bank: ["Necesito", "ayuda,", "por", "favor.", "quiero", "nunca"], answer: ["Necesito", "ayuda,", "por", "favor."], note: "\"Necesito\" (I need) carries more urgency than \"quiero\" (I want) — use it when it's actually important." },
+      { scene: "No entendiste algo", them: "¿Cómo te llamas y de dónde eres?", themEn: "(said too fast to catch)", promptEn: "Say: Sorry, can you repeat?", promptEs: "Pide que repita.", bank: ["Perdón,", "¿puede", "repetir?", "nunca", "gracias"], answer: ["Perdón,", "¿puede", "repetir?"], note: "Don't be afraid to use this — every learner needs it constantly, even advanced ones." },
+      { scene: "Combinando lo aprendido (más difícil)", them: "Hola, mucho gusto. ¿De dónde eres?", themEn: "Hi, nice to meet you. Where are you from?", promptEn: "Say: Likewise. I'm from the United States.", promptEs: "Responde con dos frases juntas.", bank: ["Igualmente.", "Soy", "de", "Estados", "Unidos.", "nunca", "necesito"], answer: ["Igualmente.", "Soy", "de", "Estados", "Unidos."], note: "Real conversation stacks short phrases together — this combines two things you already know into one reply." },
+      { scene: "Reto final de la lección", them: "¿Hablas español?", themEn: "Do you speak Spanish?", promptEn: "Say: A little, but I don't understand everything. Can you repeat, please?", promptEs: "Construye una respuesta larga y completa.", bank: ["Un", "poco,", "pero", "no", "entiendo", "todo.", "¿Puede", "repetir,", "por", "favor?", "nunca"], answer: ["Un", "poco,", "pero", "no", "entiendo", "todo.", "¿Puede", "repetir,", "por", "favor?"], note: "A full, natural multi-clause sentence — this is what real beginner conversation actually sounds like, not single words." }
     ]
   },
   saludos: {
     label: "1 · Cómo estás",
     vocab: [
       { es: "Estoy...", en: "I am... (feeling/state)", tip: "Different from 'soy' — estar is for temporary states, feelings, locations." },
-      { es: "Bien / Mal", en: "Well / Bad", tip: "" },
-      { es: "¿Y tú?", en: "And you?", tip: "Bounces a question right back." },
-      { es: "¿Qué tal?", en: "How's it going?", tip: "Casual, very common between friends." },
-      { es: "Bastante", en: "Pretty / Quite", tip: "e.g. 'bastante bien' = pretty good." },
-      { es: "Ocupado/a", en: "Busy", tip: "Ends in -o for a man speaking, -a for a woman speaking." },
-      { es: "Cansado/a", en: "Tired", tip: "" }
+      { es: "Bien / Mal / Regular", en: "Well / Bad / So-so", tip: "\"Regular\" means \"okay, not great\" — very commonly used, don't skip it." },
+      { es: "¿Y tú? / ¿Y usted?", en: "And you? (informal / formal)", tip: "Use \"usted\" with strangers, elders, or in professional settings." },
+      { es: "¿Qué tal? / ¿Qué pasa?", en: "How's it going? / What's up?", tip: "Both casual — used constantly among friends." },
+      { es: "Bastante / Muy", en: "Pretty/quite / Very", tip: "\"Muy\" is stronger than \"bastante\" — muy cansado > bastante cansado." },
+      { es: "Ocupado/a / Cansado/a", en: "Busy / Tired", tip: "Ends in -o for a man speaking, -a for a woman speaking." },
+      { es: "Contento/a / Triste", en: "Happy / Sad", tip: "" },
+      { es: "Estresado/a", en: "Stressed", tip: "" },
+      { es: "Todavía", en: "Still / yet", tip: "\"Todavía estoy cansado\" = I'm still tired." }
     ],
     scenes: [
       { scene: "Ves a un amigo por la mañana", them: "¡Hola! ¿Cómo estás hoy?", themEn: "Hi! How are you today?", promptEn: "Say: I'm well, thanks. And you?", promptEs: "Responde y devuelve la pregunta.", bank: ["Estoy", "bien,", "gracias.", "¿Y", "tú?", "mal", "clase", "trabajo"], answer: ["Estoy", "bien,", "gracias.", "¿Y", "tú?"], note: "\"Estoy\" is used for feelings/states — not \"soy.\"" },
-      { scene: "Un amigo te pregunta por tu semana", them: "¿Qué tal tu semana?", themEn: "How's your week going?", promptEn: "Say: Pretty good, a little busy.", promptEs: "Describe tu semana.", bank: ["Bastante", "bien,", "un", "poco", "ocupado.", "mal", "triste", "cansado"], answer: ["Bastante", "bien,", "un", "poco", "ocupado."], note: "\"Un poco\" softens the word right after it." }
+      { scene: "Un amigo te pregunta por tu semana", them: "¿Qué tal tu semana?", themEn: "How's your week going?", promptEn: "Say: Pretty good, a little busy.", promptEs: "Describe tu semana.", bank: ["Bastante", "bien,", "un", "poco", "ocupado.", "mal", "triste", "cansado"], answer: ["Bastante", "bien,", "un", "poco", "ocupado."], note: "\"Un poco\" softens the word right after it." },
+      { scene: "Saludo formal con tu jefe", them: "¿Cómo está usted?", themEn: "How are you (formal)?", promptEn: "Say: I'm very well, thank you.", promptEs: "Responde de forma formal.", bank: ["Estoy", "muy", "bien,", "gracias.", "tú", "nunca"], answer: ["Estoy", "muy", "bien,", "gracias."], note: "Since they used \"usted,\" match the formal register — no need to reuse \"usted\" in your reply here, just the polite tone." },
+      { scene: "Describiendo un mal día", them: "¿Cómo estás?", themEn: "How are you?", promptEn: "Say: I'm a little stressed today.", promptEs: "Describe tu estrés.", bank: ["Estoy", "un", "poco", "estresado", "hoy.", "nunca", "contento"], answer: ["Estoy", "un", "poco", "estresado", "hoy."], note: "\"Estresado/a\" is one of the most useful modern emotion words — you'll reach for it often." },
+      { scene: "Preguntando por el estado de ánimo", them: "¿Estás contento?", themEn: "Are you happy?", promptEn: "Say: No, I'm sad today.", promptEs: "Responde honestamente.", bank: ["No,", "estoy", "triste", "hoy.", "nunca", "bien"], answer: ["No,", "estoy", "triste", "hoy."], note: "\"Contento/a\" and \"triste\" — two everyday emotion opposites worth locking in together." },
+      { scene: "Usando 'todavía'", them: "¿Todavía estás cansado?", themEn: "Are you still tired?", promptEn: "Say: Yes, still.", promptEs: "Responde con 'todavía'.", bank: ["Sí,", "todavía.", "no", "nunca"], answer: ["Sí,", "todavía."], note: "\"Todavía\" alone can answer a yes/no question about an ongoing state." },
+      { scene: "Combinando emociones (más difícil)", them: "¿Cómo estás? ¿Todavía estás cansado?", themEn: "How are you? Are you still tired?", promptEn: "Say: Yes, I'm still tired, but I'm happy.", promptEs: "Responde con dos ideas conectadas.", bank: ["Sí,", "todavía", "estoy", "cansado,", "pero", "estoy", "contento.", "nunca"], answer: ["Sí,", "todavía", "estoy", "cansado,", "pero", "estoy", "contento."], note: "\"Pero\" (but) lets you connect two contrasting feelings in one natural sentence." },
+      { scene: "Reto final de la lección", them: "¿Qué tal tu día? ¿Estás muy ocupado?", themEn: "How's your day? Are you very busy?", promptEn: "Say: I'm pretty busy today, but I'm not stressed.", promptEs: "Construye una respuesta completa y natural.", bank: ["Estoy", "bastante", "ocupado", "hoy,", "pero", "no", "estoy", "estresado.", "nunca"], answer: ["Estoy", "bastante", "ocupado", "hoy,", "pero", "no", "estoy", "estresado."], note: "A full two-clause sentence with a negative (\"no estoy\") — this is genuine conversational-level Spanish." }
     ]
   },
   sentimientos: {
     label: "2 · Cómo se siente alguien",
     vocab: [
-      { es: "Está bien", en: "It's okay", tip: "" },
+      { es: "Está bien / Está mal", en: "It's okay / It's bad", tip: "" },
       { es: "Estoy aquí para ti", en: "I'm here for you", tip: "Warm, supportive phrase between close friends or family." },
       { es: "¿Cómo te sientes?", en: "How do you feel?", tip: "Uses the reflexive verb 'sentirse'." },
       { es: "¿Quieres hablar de eso?", en: "Do you want to talk about it?", tip: "" },
-      { es: "Entiendo", en: "I understand", tip: "" },
-      { es: "Solo / Sola", en: "Alone", tip: "Changes with the gender of the person you're speaking to." }
+      { es: "Entiendo / Comprendo", en: "I understand", tip: "Both mean the same thing — \"comprendo\" is slightly more formal." },
+      { es: "Solo / Sola", en: "Alone", tip: "Changes with the gender of the person you're speaking to." },
+      { es: "Preocupado/a", en: "Worried", tip: "" },
+      { es: "Tranquilo/a", en: "Calm", tip: "Also used to reassure someone: \"tranquilo\" = \"relax, it's okay.\"" },
+      { es: "No estás solo/a", en: "You're not alone", tip: "" },
+      { es: "Todo va a estar bien", en: "Everything is going to be okay", tip: "\"Va a estar\" = ir a + estar, a common reassurance phrase." }
     ],
     scenes: [
       { scene: "Un amigo llega decaído", them: "Hoy no tengo ganas de hablar.", themEn: "I don't feel like talking today.", promptEn: "Say: That's okay. I'm here for you.", promptEs: "Ofrece tu apoyo.", bank: ["Está", "bien.", "Estoy", "aquí", "para", "ti.", "Vámonos", "ahora", "adiós"], answer: ["Está", "bien.", "Estoy", "aquí", "para", "ti."], note: "\"Estoy aquí para ti\" — literally \"I'm here for you.\"" },
       { scene: "Quieres saber cómo se siente alguien", them: "...", themEn: "(silence)", promptEn: "Ask: How do you feel? Do you want to talk about it?", promptEs: "Pregunta cómo se siente.", bank: ["¿Cómo", "te", "sientes?", "¿Quieres", "hablar", "de", "eso?", "rápido", "nunca"], answer: ["¿Cómo", "te", "sientes?", "¿Quieres", "hablar", "de", "eso?"], note: "\"¿Cómo te sientes?\" uses the reflexive \"sentirse.\"" },
-      { scene: "Alguien comparte un problema difícil", them: "Tengo un problema muy difícil en casa.", themEn: "I have a really hard problem at home.", promptEn: "Say: I understand. You're not alone.", promptEs: "Muestra que entiendes.", bank: ["Entiendo.", "No", "estás", "solo.", "sola", "Vete", "ahora", "problema"], answer: ["Entiendo.", "No", "estás", "solo."], note: "\"Solo/sola\" changes with the gender of the person you're speaking to." }
+      { scene: "Alguien comparte un problema difícil", them: "Tengo un problema muy difícil en casa.", themEn: "I have a really hard problem at home.", promptEn: "Say: I understand. You're not alone.", promptEs: "Muestra que entiendes.", bank: ["Entiendo.", "No", "estás", "solo.", "sola", "Vete", "ahora", "problema"], answer: ["Entiendo.", "No", "estás", "solo."], note: "\"Solo/sola\" changes with the gender of the person you're speaking to." },
+      { scene: "Alguien está preocupado", them: "Estoy muy preocupada por el examen.", themEn: "I'm very worried about the exam.", promptEn: "Say: Calm down, everything is going to be okay.", promptEs: "Tranquiliza a la persona.", bank: ["Tranquila,", "todo", "va", "a", "estar", "bien.", "nunca", "mal"], answer: ["Tranquila,", "todo", "va", "a", "estar", "bien."], note: "\"Tranquila\" (feminine, matching \"preocupada\") is used here to soothe someone directly." },
+      { scene: "Ofreciendo comprensión más profunda", them: "No quiero molestarte con mis problemas.", themEn: "I don't want to bother you with my problems.", promptEn: "Say: You don't bother me. I understand, and I'm here for you.", promptEs: "Asegura a la persona.", bank: ["No", "me", "molestas.", "Entiendo,", "y", "estoy", "aquí", "para", "ti.", "nunca"], answer: ["No", "me", "molestas.", "Entiendo,", "y", "estoy", "aquí", "para", "ti."], note: "\"No me molestas\" (you don't bother me) reassures directly before repeating the earlier supportive phrase." },
+      { scene: "Reto final: consolando a un amigo (más difícil)", them: "Estoy triste y preocupado, y me siento solo.", themEn: "I'm sad and worried, and I feel alone.", promptEn: "Say: You're not alone. I'm here for you, and everything is going to be okay.", promptEs: "Combina tres ideas de apoyo.", bank: ["No", "estás", "solo.", "Estoy", "aquí", "para", "ti,", "y", "todo", "va", "a", "estar", "bien.", "nunca"], answer: ["No", "estás", "solo.", "Estoy", "aquí", "para", "ti,", "y", "todo", "va", "a", "estar", "bien."], note: "This stacks three supportive phrases from this lesson into one natural response — real comforting speech rarely uses just one line." }
     ]
   },
   cotidiano: {
     label: "3 · Conversación cotidiana",
     vocab: [
       { es: "¿Qué quieres tomar?", en: "What do you want to drink?", tip: "" },
-      { es: "Un café", en: "A coffee", tip: "" },
+      { es: "Un café / Un té / Agua", en: "A coffee / A tea / Water", tip: "" },
       { es: "¿De dónde eres?", en: "Where are you from?", tip: "" },
-      { es: "Estados Unidos", en: "United States", tip: "" }
+      { es: "Estados Unidos / aquí / allá", en: "United States / here / there", tip: "" },
+      { es: "¿A qué te dedicas?", en: "What do you do for work?", tip: "Common icebreaker question when meeting someone new." },
+      { es: "Trabajo en... / Estudio...", en: "I work in... / I study...", tip: "" },
+      { es: "¿Cuánto tiempo llevas aquí?", en: "How long have you been here?", tip: "" },
+      { es: "Llevo... años/meses", en: "I've been here for ... years/months", tip: "\"Llevar\" + time is the standard way to say how long you've been doing something." }
     ],
     scenes: [
       { scene: "En un café en Colombia", them: "¿Qué quieres tomar?", themEn: "What do you want to drink?", promptEn: "Say: I want a coffee, please.", promptEs: "Pide una bebida.", bank: ["Quiero", "un", "café,", "por", "favor.", "agua", "nunca", "tarde"], answer: ["Quiero", "un", "café,", "por", "favor."], note: "\"Quiero\" + noun is the simplest way to order something." },
-      { scene: "Conociendo a alguien nuevo", them: "¿De dónde eres?", themEn: "Where are you from?", promptEn: "Say: I'm from the United States. And you?", promptEs: "Di de dónde eres y pregunta también.", bank: ["Soy", "de", "Estados", "Unidos.", "¿Y", "tú?", "estoy", "nunca"], answer: ["Soy", "de", "Estados", "Unidos.", "¿Y", "tú?"], note: "\"Soy de\" uses \"ser\" for origin." }
+      { scene: "Conociendo a alguien nuevo", them: "¿De dónde eres?", themEn: "Where are you from?", promptEn: "Say: I'm from the United States. And you?", promptEs: "Di de dónde eres y pregunta también.", bank: ["Soy", "de", "Estados", "Unidos.", "¿Y", "tú?", "estoy", "nunca"], answer: ["Soy", "de", "Estados", "Unidos.", "¿Y", "tú?"], note: "\"Soy de\" uses \"ser\" for origin." },
+      { scene: "Preguntando sobre el trabajo", them: "¿A qué te dedicas?", themEn: "What do you do for work?", promptEn: "Say: I work in education.", promptEs: "Di a qué te dedicas.", bank: ["Trabajo", "en", "educación.", "estudio", "nunca"], answer: ["Trabajo", "en", "educación."], note: "\"Trabajo en\" + field is a simple, natural way to describe your work." },
+      { scene: "Hablando de cuánto tiempo llevas en un lugar", them: "¿Cuánto tiempo llevas aquí?", themEn: "How long have you been here?", promptEn: "Say: I've been here for two years.", promptEs: "Di cuánto tiempo llevas.", bank: ["Llevo", "dos", "años", "aquí.", "nunca", "meses"], answer: ["Llevo", "dos", "años", "aquí."], note: "\"Llevo + [time]\" is the natural Spanish pattern — very different from a literal English translation." },
+      { scene: "Charla completa (más difícil)", them: "¡Hola! ¿De dónde eres y a qué te dedicas?", themEn: "Hi! Where are you from and what do you do?", promptEn: "Say: I'm from the United States, and I work in education.", promptEs: "Responde a las dos preguntas juntas.", bank: ["Soy", "de", "Estados", "Unidos,", "y", "trabajo", "en", "educación.", "nunca"], answer: ["Soy", "de", "Estados", "Unidos,", "y", "trabajo", "en", "educación."], note: "Real small talk often asks two things at once — practice answering both together with \"y\" (and)." },
+      { scene: "Reto final: una conversación completa", them: "¿Cuánto tiempo llevas aquí, y qué quieres tomar?", themEn: "How long have you been here, and what do you want to drink?", promptEn: "Say: I've been here for two years, and I want a coffee, please.", promptEs: "Construye una respuesta a dos preguntas.", bank: ["Llevo", "dos", "años", "aquí,", "y", "quiero", "un", "café,", "por", "favor.", "nunca"], answer: ["Llevo", "dos", "años", "aquí,", "y", "quiero", "un", "café,", "por", "favor."], note: "Stacking two full clauses with \"y\" — this is exactly how a real casual conversation flows." }
     ]
   },
   numeros: {
     label: "4 · Números",
     vocab: [
-      { es: "uno, dos, tres", en: "one, two, three", tip: "", example: "Tengo tres hermanos. (I have three siblings.)" },
-      { es: "cuatro, cinco, seis", en: "four, five, six", tip: "", example: "Son las cinco. (It's five o'clock.)" },
-      { es: "siete, ocho, nueve, diez", en: "seven, eight, nine, ten", tip: "", example: "Trabajo ocho horas. (I work eight hours.)" },
+      { es: "uno, dos, tres", en: "one, two, three", tip: "" },
+      { es: "cuatro, cinco, seis", en: "four, five, six", tip: "" },
+      { es: "siete, ocho, nueve, diez", en: "seven, eight, nine, ten", tip: "" },
+      { es: "once, doce, veinte, treinta", en: "eleven, twelve, twenty, thirty", tip: "" },
+      { es: "cien, mil", en: "one hundred, one thousand", tip: "" },
       { es: "¿Cuántos años tienes?", en: "How old are you?", tip: "Literally \"how many years do you have\" — age uses 'tener', not 'ser'." },
       { es: "Tengo... años", en: "I am ... years old", tip: "Always use 'tengo' (I have) for age in Spanish." },
-      { es: "¿Cuál es tu número?", en: "What's your number?", tip: "" }
+      { es: "¿Cuál es tu número?", en: "What's your number?", tip: "" },
+      { es: "el primero, el segundo, el tercero", en: "the first, the second, the third", tip: "Ordinal numbers — used for rankings, floors, dates." }
     ],
     scenes: [
       { scene: "Alguien pregunta tu edad", them: "¿Cuántos años tienes?", themEn: "How old are you?", promptEn: "Say: I am 25 years old.", promptEs: "Di tu edad.", bank: ["Tengo", "veinticinco", "años.", "Soy", "veinte", "nunca"], answer: ["Tengo", "veinticinco", "años."], note: "Age uses \"tener\" (to have) in Spanish, not \"ser\" like in English." },
       { scene: "Pidiendo un número de teléfono", them: "¿Cuál es tu número?", themEn: "What's your number?", promptEn: "Say: My number is 5-5-5.", promptEs: "Da tu número.", bank: ["Mi", "número", "es", "cinco,", "cinco,", "cinco.", "nunca"], answer: ["Mi", "número", "es", "cinco,", "cinco,", "cinco."], note: "Phone numbers are usually said digit by digit in casual conversation." },
-      { scene: "Contando cosas", them: "¿Cuántos hermanos tienes?", themEn: "How many siblings do you have?", promptEn: "Say: I have three siblings.", promptEs: "Di cuántos tienes.", bank: ["Tengo", "tres", "hermanos.", "Soy", "dos", "nunca"], answer: ["Tengo", "tres", "hermanos."], note: "\"Tengo\" (I have) + number + noun is the pattern for counting anything you possess." }
+      { scene: "Contando cosas", them: "¿Cuántos hermanos tienes?", themEn: "How many siblings do you have?", promptEn: "Say: I have three siblings.", promptEs: "Di cuántos tienes.", bank: ["Tengo", "tres", "hermanos.", "Soy", "dos", "nunca"], answer: ["Tengo", "tres", "hermanos."], note: "\"Tengo\" (I have) + number + noun is the pattern for counting anything you possess." },
+      { scene: "Usando números ordinales", them: "¿Es tu primer viaje a Colombia?", themEn: "Is this your first trip to Colombia?", promptEn: "Say: No, it's my third trip.", promptEs: "Responde con un número ordinal.", bank: ["No,", "es", "mi", "tercer", "viaje.", "primer", "nunca"], answer: ["No,", "es", "mi", "tercer", "viaje."], note: "\"Tercero\" shortens to \"tercer\" before a masculine singular noun — same pattern as \"primero\" → \"primer.\"" },
+      { scene: "Números grandes", them: "¿Cuánto cuesta la casa?", themEn: "How much does the house cost?", promptEn: "Say: It costs one hundred thousand dollars.", promptEs: "Di un número grande.", bank: ["Cuesta", "cien", "mil", "dólares.", "nunca", "diez"], answer: ["Cuesta", "cien", "mil", "dólares."], note: "\"Cien mil\" = one hundred thousand — big numbers build by combining smaller number words." },
+      { scene: "Reto final: combinando números (más difícil)", them: "¿Cuántos años tienes, y cuál es tu número de teléfono?", themEn: "How old are you, and what's your phone number?", promptEn: "Say: I am 25 years old, and my number is 5-5-5.", promptEs: "Responde a las dos preguntas juntas.", bank: ["Tengo", "veinticinco", "años,", "y", "mi", "número", "es", "cinco,", "cinco,", "cinco.", "nunca"], answer: ["Tengo", "veinticinco", "años,", "y", "mi", "número", "es", "cinco,", "cinco,", "cinco."], note: "Combining two number-based facts in one sentence — great practice for real forms and introductions." }
     ]
   },
   familia: {
     label: "5 · La familia",
     vocab: [
-      { es: "la madre / el padre", en: "mother / father", tip: "", example: "Mi madre vive en Colombia. (My mother lives in Colombia.)" },
-      { es: "el hermano / la hermana", en: "brother / sister", tip: "", example: "Mi hermana es doctora. (My sister is a doctor.)" },
-      { es: "el hijo / la hija", en: "son / daughter", tip: "", example: "Tengo un hijo y una hija. (I have a son and a daughter.)" },
-      { es: "los abuelos", en: "grandparents", tip: "", example: "Mis abuelos son de Puerto Rico. (My grandparents are from Puerto Rico.)" },
-      { es: "el esposo / la esposa", en: "husband / wife", tip: "", example: "Mi esposa trabaja aquí. (My wife works here.)" },
-      { es: "Tengo una familia grande/pequeña", en: "I have a big/small family", tip: "" }
+      { es: "la madre / el padre", en: "mother / father", tip: "" },
+      { es: "el hermano / la hermana", en: "brother / sister", tip: "" },
+      { es: "el hijo / la hija", en: "son / daughter", tip: "" },
+      { es: "los abuelos", en: "grandparents", tip: "" },
+      { es: "el esposo / la esposa", en: "husband / wife", tip: "" },
+      { es: "el primo / la prima", en: "cousin", tip: "" },
+      { es: "el tío / la tía", en: "uncle / aunt", tip: "" },
+      { es: "Tengo una familia grande/pequeña", en: "I have a big/small family", tip: "" },
+      { es: "mayor / menor", en: "older / younger", tip: "Used to compare siblings: \"mi hermana mayor\" = my older sister." },
+      { es: "unido/a", en: "close-knit", tip: "Describes a family that's close emotionally, not physically." }
     ],
     scenes: [
       { scene: "Hablando de tu familia", them: "¿Cómo es tu familia?", themEn: "What's your family like?", promptEn: "Say: I have a small family.", promptEs: "Describe tu familia.", bank: ["Tengo", "una", "familia", "pequeña.", "grande", "nunca"], answer: ["Tengo", "una", "familia", "pequeña."], note: "\"Tengo\" (I have) is used to describe what you possess, including family." },
       { scene: "Presentando a alguien", them: "¿Quién es él?", themEn: "Who is he?", promptEn: "Say: He is my brother.", promptEs: "Presenta a tu hermano.", bank: ["Es", "mi", "hermano.", "hermana", "padre", "nunca"], answer: ["Es", "mi", "hermano."], note: "\"Mi\" (my) doesn't change for gender of the noun's owner — only for singular/plural." },
-      { scene: "Preguntando por los padres", them: "¿Viven tus padres aquí?", themEn: "Do your parents live here?", promptEn: "Say: Yes, my mother and my father live here.", promptEs: "Responde sobre tus padres.", bank: ["Sí,", "mi", "madre", "y", "mi", "padre", "viven", "aquí.", "nunca"], answer: ["Sí,", "mi", "madre", "y", "mi", "padre", "viven", "aquí."], note: "\"Viven\" (they live) — third person plural of vivir, a regular -ir verb." }
+      { scene: "Preguntando por los padres", them: "¿Viven tus padres aquí?", themEn: "Do your parents live here?", promptEn: "Say: Yes, my mother and my father live here.", promptEs: "Responde sobre tus padres.", bank: ["Sí,", "mi", "madre", "y", "mi", "padre", "viven", "aquí.", "nunca"], answer: ["Sí,", "mi", "madre", "y", "mi", "padre", "viven", "aquí."], note: "\"Viven\" (they live) — third person plural of vivir, a regular -ir verb." },
+      { scene: "Comparando hermanos", them: "¿Tienes hermanos mayores o menores?", themEn: "Do you have older or younger siblings?", promptEn: "Say: I have an older sister and a younger brother.", promptEs: "Describe tus hermanos.", bank: ["Tengo", "una", "hermana", "mayor", "y", "un", "hermano", "menor.", "nunca"], answer: ["Tengo", "una", "hermana", "mayor", "y", "un", "hermano", "menor."], note: "\"Mayor/menor\" don't change for gender — same word for hermano mayor or hermana mayor." },
+      { scene: "Describiendo la cercanía familiar", them: "¿Es tu familia unida?", themEn: "Is your family close-knit?", promptEn: "Say: Yes, my family is very close-knit.", promptEs: "Describe qué tan unida es.", bank: ["Sí,", "mi", "familia", "es", "muy", "unida.", "nunca"], answer: ["Sí,", "mi", "familia", "es", "muy", "unida."], note: "\"Unida\" agrees with \"familia\" (feminine singular)." },
+      { scene: "Reto final: describiendo a toda la familia (más difícil)", them: "Cuéntame sobre tu familia — ¿quiénes son y cómo es ella?", themEn: "Tell me about your family — who are they and what's it like?", promptEn: "Say: I have a small family: my mother, my father, and an older sister. We are very close-knit.", promptEs: "Da una descripción completa.", bank: ["Tengo", "una", "familia", "pequeña:", "mi", "madre,", "mi", "padre,", "y", "una", "hermana", "mayor.", "Somos", "muy", "unidos.", "nunca"], answer: ["Tengo", "una", "familia", "pequeña:", "mi", "madre,", "mi", "padre,", "y", "una", "hermana", "mayor.", "Somos", "muy", "unidos."], note: "A full family description in two sentences — listing members, then describing the group with \"somos\" (we are)." }
     ]
   },
   rutina: {
     label: "6 · Rutina diaria",
     vocab: [
-      { es: "Me levanto", en: "I get up", tip: "Reflexive verb — \"me\" means the action is done to yourself." },
+      { es: "Me levanto / Me acuesto", en: "I get up / I go to bed", tip: "Both reflexive — the action happens to yourself." },
+      { es: "Me ducho / Me visto", en: "I shower / I get dressed", tip: "" },
       { es: "Como / Bebo", en: "I eat / I drink", tip: "-er verbs; yo form ends in -o." },
       { es: "Trabajo / Estudio", en: "I work / I study", tip: "" },
       { es: "Duermo", en: "I sleep", tip: "" },
-      { es: "Por la mañana / tarde / noche", en: "in the morning / afternoon / at night", tip: "" }
+      { es: "Por la mañana / tarde / noche", en: "in the morning / afternoon / at night", tip: "" },
+      { es: "Siempre / A veces / Nunca", en: "Always / Sometimes / Never", tip: "Frequency words — combine with any routine verb." },
+      { es: "Antes de / Después de", en: "Before / After", tip: "Followed by an infinitive: \"antes de dormir\" = before sleeping." }
     ],
     scenes: [
       { scene: "Describiendo tu mañana", them: "¿A qué hora te levantas?", themEn: "What time do you get up?", promptEn: "Say: I get up at seven in the morning.", promptEs: "Di tu hora.", bank: ["Me", "levanto", "a", "las", "siete", "de", "la", "mañana.", "nunca"], answer: ["Me", "levanto", "a", "las", "siete", "de", "la", "mañana."], note: "\"Me levanto\" is reflexive — you're doing the action of getting (yourself) up." },
       { scene: "Hablando de tu día", them: "¿Qué haces por la tarde?", themEn: "What do you do in the afternoon?", promptEn: "Say: I work and then I study.", promptEs: "Describe tu tarde.", bank: ["Trabajo", "y", "después", "estudio.", "duermo", "nunca"], answer: ["Trabajo", "y", "después", "estudio."], note: "\"Después\" = afterward/then — connects two actions in sequence." },
-      { scene: "Antes de dormir", them: "¿A qué hora duermes?", themEn: "What time do you sleep?", promptEn: "Say: I sleep at eleven at night.", promptEs: "Di tu hora de dormir.", bank: ["Duermo", "a", "las", "once", "de", "la", "noche.", "nunca"], answer: ["Duermo", "a", "las", "once", "de", "la", "noche."], note: "\"Duermo\" is an irregular -ir verb (o→ue stem change), but the ending pattern is standard." }
+      { scene: "Antes de dormir", them: "¿A qué hora duermes?", themEn: "What time do you sleep?", promptEn: "Say: I sleep at eleven at night.", promptEs: "Di tu hora de dormir.", bank: ["Duermo", "a", "las", "once", "de", "la", "noche.", "nunca"], answer: ["Duermo", "a", "las", "once", "de", "la", "noche."], note: "\"Duermo\" is an irregular -ir verb (o→ue stem change), but the ending pattern is standard." },
+      { scene: "Usando 'antes de'", them: "¿Qué haces antes de dormir?", themEn: "What do you do before sleeping?", promptEn: "Say: I shower before sleeping.", promptEs: "Describe tu rutina nocturna.", bank: ["Me", "ducho", "antes", "de", "dormir.", "después", "nunca"], answer: ["Me", "ducho", "antes", "de", "dormir."], note: "\"Antes de\" + infinitive (dormir) — never a conjugated verb after \"antes de.\"" },
+      { scene: "Frecuencia de una actividad", them: "¿Con qué frecuencia estudias por la noche?", themEn: "How often do you study at night?", promptEn: "Say: I always study at night.", promptEs: "Describe tu frecuencia.", bank: ["Siempre", "estudio", "por", "la", "noche.", "nunca", "a", "veces"], answer: ["Siempre", "estudio", "por", "la", "noche."], note: "Frequency words like \"siempre\" usually go right before the verb." },
+      { scene: "Reto final: rutina completa (más difícil)", them: "Cuéntame toda tu rutina, desde la mañana hasta la noche.", themEn: "Tell me your whole routine, from morning to night.", promptEn: "Say: I get up at seven, I shower, and then I work. At night, I always study before sleeping.", promptEs: "Describe una rutina completa con varios pasos.", bank: ["Me", "levanto", "a", "las", "siete,", "me", "ducho,", "y", "después", "trabajo.", "Por", "la", "noche,", "siempre", "estudio", "antes", "de", "dormir.", "nunca"], answer: ["Me", "levanto", "a", "las", "siete,", "me", "ducho,", "y", "después", "trabajo.", "Por", "la", "noche,", "siempre", "estudio", "antes", "de", "dormir."], note: "A full routine in two connected sentences, stacking nearly everything from this lesson — this is what describing your day actually sounds like." }
     ]
   },
   comida: {
@@ -278,99 +329,130 @@ const DATA = {
       { es: "Quisiera...", en: "I would like...", tip: "More polite than \"quiero\" — great for ordering." },
       { es: "la cuenta, por favor", en: "the check, please", tip: "" },
       { es: "¿Qué recomienda?", en: "What do you recommend?", tip: "" },
-      { es: "Está delicioso/a", en: "It's delicious", tip: "" }
+      { es: "Está delicioso/a", en: "It's delicious", tip: "" },
+      { es: "Tengo hambre / Tengo sed", en: "I'm hungry / I'm thirsty", tip: "Uses \"tener,\" not \"estar\" or \"ser\" — like age, this is a fixed exception." },
+      { es: "Soy alérgico/a a...", en: "I'm allergic to...", tip: "Important for real restaurant situations." },
+      { es: "¿Está incluida la propina?", en: "Is the tip included?", tip: "" }
     ],
     scenes: [
       { scene: "Pidiendo en un restaurante", them: "¿Qué desea ordenar?", themEn: "What would you like to order?", promptEn: "Say: I would like the chicken, please.", promptEs: "Pide tu comida.", bank: ["Quisiera", "el", "pollo,", "por", "favor.", "quiero", "nunca"], answer: ["Quisiera", "el", "pollo,", "por", "favor."], note: "\"Quisiera\" is the polite, softer version of \"quiero\" — great for restaurants." },
       { scene: "Pidiendo una recomendación", them: "¿Qué recomienda usted?", themEn: "What do you recommend?", promptEn: "Ask: What do you recommend?", promptEs: "Haz la misma pregunta.", bank: ["¿Qué", "recomienda", "usted?", "nunca", "quiero"], answer: ["¿Qué", "recomienda", "usted?"], note: "\"Usted\" (formal you) is common with waitstaff you don't know." },
-      { scene: "Terminando la comida", them: "¿Todo bien?", themEn: "Everything good?", promptEn: "Say: Yes, it's delicious. The check, please.", promptEs: "Termina la comida y pide la cuenta.", bank: ["Sí,", "está", "delicioso.", "La", "cuenta,", "por", "favor.", "nunca"], answer: ["Sí,", "está", "delicioso.", "La", "cuenta,", "por", "favor."], note: "\"Está delicioso\" uses \"estar\" — taste/quality-in-the-moment, a classic estar use case." }
+      { scene: "Terminando la comida", them: "¿Todo bien?", themEn: "Everything good?", promptEn: "Say: Yes, it's delicious. The check, please.", promptEs: "Termina la comida y pide la cuenta.", bank: ["Sí,", "está", "delicioso.", "La", "cuenta,", "por", "favor.", "nunca"], answer: ["Sí,", "está", "delicioso.", "La", "cuenta,", "por", "favor."], note: "\"Está delicioso\" uses \"estar\" — taste/quality-in-the-moment, a classic estar use case." },
+      { scene: "Diciendo que tienes hambre", them: "¿Quieres comer algo?", themEn: "Do you want to eat something?", promptEn: "Say: Yes, I'm very hungry.", promptEs: "Di que tienes hambre.", bank: ["Sí,", "tengo", "mucha", "hambre.", "sed", "nunca"], answer: ["Sí,", "tengo", "mucha", "hambre."], note: "\"Tengo hambre\" (I'm hungry) always uses \"tener,\" never \"estar\" or \"ser\" — a fixed exception to memorize." },
+      { scene: "Mencionando una alergia", them: "¿Tiene alguna alergia?", themEn: "Do you have any allergies?", promptEn: "Say: Yes, I'm allergic to shellfish.", promptEs: "Menciona tu alergia.", bank: ["Sí,", "soy", "alérgico", "a", "los", "mariscos.", "nunca"], answer: ["Sí,", "soy", "alérgico", "a", "los", "mariscos."], note: "\"Soy alérgico/a a\" + the food — important, practical real-world phrase." },
+      { scene: "Reto final: una cena completa (más difícil)", them: "Bienvenido. ¿Tiene alguna alergia, y qué desea ordenar?", themEn: "Welcome. Do you have any allergies, and what would you like to order?", promptEn: "Say: I'm allergic to shellfish, and I would like the chicken, please.", promptEs: "Responde a ambas preguntas juntas.", bank: ["Soy", "alérgico", "a", "los", "mariscos,", "y", "quisiera", "el", "pollo,", "por", "favor.", "nunca"], answer: ["Soy", "alérgico", "a", "los", "mariscos,", "y", "quisiera", "el", "pollo,", "por", "favor."], note: "Combining a real safety detail with a polite order — exactly how this conversation goes in real life." }
+    ]
+  },
+  pasatiempos: {
+    label: "8 · Los pasatiempos",
+    vocab: [
+      { es: "el fútbol / el baloncesto", en: "soccer / basketball", tip: "", example: "Juego al fútbol los sábados. (I play soccer on Saturdays.)" },
+      { es: "practicar deportes", en: "to play sports", tip: "", example: "Me gusta practicar deportes. (I like to play sports.)" },
+      { es: "pasear / ir de excursión", en: "to take a walk / to go hiking", tip: "" },
+      { es: "el fin de semana", en: "the weekend", tip: "", example: "¿Qué vas a hacer el fin de semana? (What are you going to do this weekend?)" },
+      { es: "favorito/a", en: "favorite", tip: "", example: "Mi deporte favorito es el béisbol. (My favorite sport is baseball.)" },
+      { es: "Voy a + [infinitivo]", en: "I'm going to + [verb]", tip: "ir + a + infinitive is how you talk about future plans — like English 'going to.'" },
+      { es: "¿Quieres...?", en: "Do you want...?", tip: "Used to invite someone to do something." },
+      { es: "leer / ver películas / escuchar música", en: "to read / to watch movies / to listen to music", tip: "Common relaxing pastimes." },
+      { es: "todos los días / los fines de semana", en: "every day / on weekends", tip: "" }
+    ],
+    scenes: [
+      { scene: "Alguien pregunta tus planes", them: "¿Qué vas a hacer el fin de semana?", themEn: "What are you going to do this weekend?", promptEn: "Say: I'm going to play soccer.", promptEs: "Di tu plan.", bank: ["Voy", "a", "jugar", "al", "fútbol.", "juego", "nunca"], answer: ["Voy", "a", "jugar", "al", "fútbol."], note: "\"Voy a\" + infinitive (jugar) = \"I'm going to play\" — the standard way to talk about future plans." },
+      { scene: "Una invitación", them: "¿Quieres ir de excursión conmigo?", themEn: "Do you want to go hiking with me?", promptEn: "Say: Yes, I'd like that a lot.", promptEs: "Acepta la invitación.", bank: ["Sí,", "me", "gustaría", "mucho.", "no", "nunca"], answer: ["Sí,", "me", "gustaría", "mucho."], note: "\"Me gustaría\" (I would like) is a softer, more polite version of \"quiero\" — great for accepting invitations." },
+      { scene: "Hablando de deportes favoritos", them: "¿Cuál es tu deporte favorito?", themEn: "What's your favorite sport?", promptEn: "Say: My favorite sport is basketball.", promptEs: "Di tu deporte favorito.", bank: ["Mi", "deporte", "favorito", "es", "el", "baloncesto.", "nunca"], answer: ["Mi", "deporte", "favorito", "es", "el", "baloncesto."], note: "\"Mi deporte favorito es...\" is a direct, simple pattern you can reuse for any favorite (comida, película, etc.)." },
+      { scene: "Describiendo un pasatiempo tranquilo", them: "¿Qué haces para relajarte?", themEn: "What do you do to relax?", promptEn: "Say: I like to read and listen to music.", promptEs: "Describe cómo te relajas.", bank: ["Me", "gusta", "leer", "y", "escuchar", "música.", "nunca"], answer: ["Me", "gusta", "leer", "y", "escuchar", "música."], note: "\"Me gusta\" + infinitive (leer, escuchar) — gustar followed by a verb is always singular \"gusta,\" never \"gustan.\"" },
+      { scene: "Hablando de frecuencia", them: "¿Practicas deportes todos los días?", themEn: "Do you play sports every day?", promptEn: "Say: No, only on weekends.", promptEs: "Di con qué frecuencia.", bank: ["No,", "solo", "los", "fines", "de", "semana.", "nunca"], answer: ["No,", "solo", "los", "fines", "de", "semana."], note: "\"Los fines de semana\" (on weekends) — plural because it repeats every week." },
+      { scene: "Reto final: planes de fin de semana (más difícil)", them: "¿Qué vas a hacer el sábado, y quieres ir de excursión el domingo?", themEn: "What are you going to do Saturday, and do you want to go hiking Sunday?", promptEn: "Say: I'm going to play soccer Saturday, and yes, I'd like that a lot on Sunday.", promptEs: "Responde a los dos planes.", bank: ["Voy", "a", "jugar", "al", "fútbol", "el", "sábado,", "y", "sí,", "me", "gustaría", "mucho", "el", "domingo.", "nunca"], answer: ["Voy", "a", "jugar", "al", "fútbol", "el", "sábado,", "y", "sí,", "me", "gustaría", "mucho", "el", "domingo."], note: "Two future plans stacked into one sentence — real weekend planning talk." }
+    ]
+  },
+  decompras: {
+    label: "9 · ¡De compras!",
+    vocab: [
+      { es: "la tienda / el precio", en: "the store / the price", tip: "" },
+      { es: "barato/a / caro/a", en: "cheap / expensive", tip: "", example: "Esta camisa es muy cara. (This shirt is very expensive.)" },
+      { es: "¿Cuánto cuesta?", en: "How much does it cost?", tip: "" },
+      { es: "Cuesta...", en: "It costs...", tip: "", example: "Cuesta treinta dólares. (It costs thirty dollars.)" },
+      { es: "pagar en efectivo / con tarjeta", en: "to pay in cash / by card", tip: "" },
+      { es: "una rebaja", en: "a sale/discount", tip: "" },
+      { es: "¿Tiene algo más barato?", en: "Do you have something cheaper?", tip: "" },
+      { es: "la talla / probarse algo", en: "the size / to try something on", tip: "" },
+      { es: "Me lo llevo", en: "I'll take it", tip: "Common phrase to finalize a purchase." }
+    ],
+    scenes: [
+      { scene: "Preguntando el precio", them: "¿Cuánto cuesta esta camisa?", themEn: "How much does this shirt cost?", promptEn: "Say: It costs thirty dollars.", promptEs: "Di el precio.", bank: ["Cuesta", "treinta", "dólares.", "es", "nunca"], answer: ["Cuesta", "treinta", "dólares."], note: "\"Cuesta\" (it costs) comes from \"costar\" — used constantly when shopping." },
+      { scene: "En la caja", them: "¿Cómo va a pagar?", themEn: "How are you going to pay?", promptEn: "Say: I'm going to pay with card.", promptEs: "Di cómo vas a pagar.", bank: ["Voy", "a", "pagar", "con", "tarjeta.", "nunca", "efectivo"], answer: ["Voy", "a", "pagar", "con", "tarjeta."], note: "Same \"voy a\" + infinitive pattern from pasatiempos — it works for any future action, not just plans with friends." },
+      { scene: "Hay una rebaja", them: "Esta tienda tiene una rebaja hoy.", themEn: "This store has a sale today.", promptEn: "Say: Great! I like cheap things.", promptEs: "Reacciona a la noticia.", bank: ["¡Qué", "bueno!", "Me", "gustan", "las", "cosas", "baratas.", "nunca"], answer: ["¡Qué", "bueno!", "Me", "gustan", "las", "cosas", "baratas."], note: "\"Las cosas baratas\" (cheap things) — \"baratas\" agrees in gender/number with \"cosas\" (feminine plural)." },
+      { scene: "Pidiendo algo más barato", them: "Ese vestido cuesta cien dólares.", themEn: "That dress costs one hundred dollars.", promptEn: "Ask: Do you have something cheaper?", promptEs: "Pide algo más barato.", bank: ["¿Tiene", "algo", "más", "barato?", "caro", "nunca"], answer: ["¿Tiene", "algo", "más", "barato?"], note: "\"Más barato\" (cheaper) — comparatives in Spanish just add \"más\" before the adjective." },
+      { scene: "Decidiendo comprar algo", them: "¿Le gusta esta chaqueta?", themEn: "Do you like this jacket?", promptEn: "Say: Yes, I'll take it.", promptEs: "Decide comprarlo.", bank: ["Sí,", "me", "lo", "llevo.", "nunca"], answer: ["Sí,", "me", "lo", "llevo."], note: "\"Me lo llevo\" is a fixed shopping phrase — literally \"I take it with me.\"" },
+      { scene: "Reto final: comprando ropa (más difícil)", them: "Esta chaqueta cuesta ochenta dólares. ¿Cómo va a pagar?", themEn: "This jacket costs eighty dollars. How are you going to pay?", promptEn: "Say: That's a bit expensive, but I'll take it, and I'm going to pay with card.", promptEs: "Combina una reacción con tu decisión.", bank: ["Es", "un", "poco", "caro,", "pero", "me", "lo", "llevo,", "y", "voy", "a", "pagar", "con", "tarjeta.", "nunca"], answer: ["Es", "un", "poco", "caro,", "pero", "me", "lo", "llevo,", "y", "voy", "a", "pagar", "con", "tarjeta."], note: "A natural three-part shopping decision — reacting to price, deciding to buy, and stating payment, all in one breath." }
+    ]
+  },
+  lahora: {
+    label: "10 · La hora",
+    vocab: [
+      { es: "¿Qué hora es?", en: "What time is it?", tip: "" },
+      { es: "Es la una / Son las dos", en: "It's one o'clock / It's two o'clock", tip: "\"Es\" only for one o'clock, \"son\" for every other hour." },
+      { es: "y media / y cuarto", en: "half past / quarter past", tip: "", example: "Son las tres y media. (It's three-thirty.)" },
+      { es: "menos cuarto", en: "quarter till", tip: "", example: "Es la una menos cuarto. (It's a quarter till one.)" },
+      { es: "de la mañana / tarde / noche", en: "in the morning / afternoon / at night", tip: "" },
+      { es: "¿A qué hora...?", en: "At what time...?", tip: "Used to ask when something happens, not just the current time." },
+      { es: "en punto", en: "exactly, sharp", tip: "\"A las tres en punto\" = at exactly 3 o'clock." },
+      { es: "temprano / tarde", en: "early / late", tip: "" }
+    ],
+    scenes: [
+      { scene: "Preguntando la hora", them: "¿Qué hora es?", themEn: "What time is it?", promptEn: "Say: It's three o'clock.", promptEs: "Di la hora.", bank: ["Son", "las", "tres.", "es", "nunca"], answer: ["Son", "las", "tres."], note: "\"Son las\" is used for every hour except one o'clock (\"es la una\")." },
+      { scene: "Preguntando a qué hora es la clase", them: "¿A qué hora es la clase?", themEn: "What time is the class?", promptEn: "Say: It's at nine in the morning.", promptEs: "Di la hora de la clase.", bank: ["Es", "a", "las", "nueve", "de", "la", "mañana.", "nunca"], answer: ["Es", "a", "las", "nueve", "de", "la", "mañana."], note: "\"A qué hora\" (at what time) needs \"a la/a las\" in the answer — different from just \"¿Qué hora es?\"" },
+      { scene: "Diciendo la media hora", them: "¿Qué hora es?", themEn: "What time is it?", promptEn: "Say: It's one-thirty.", promptEs: "Di la hora y media.", bank: ["Es", "la", "una", "y", "media.", "son", "nunca"], answer: ["Es", "la", "una", "y", "media."], note: "One o'clock always uses \"es la una,\" never \"son.\"" },
+      { scene: "Llegando puntual", them: "¿Vas a llegar temprano?", themEn: "Are you going to arrive early?", promptEn: "Say: Yes, at exactly seven.", promptEs: "Di que llegas puntual.", bank: ["Sí,", "a", "las", "siete", "en", "punto.", "tarde", "nunca"], answer: ["Sí,", "a", "las", "siete", "en", "punto."], note: "\"En punto\" adds precision — \"exactly at seven,\" no wiggle room." },
+      { scene: "Diciendo menos cuarto", them: "¿Qué hora es?", themEn: "What time is it?", promptEn: "Say: It's a quarter till nine.", promptEs: "Di la hora usando 'menos cuarto'.", bank: ["Son", "las", "nueve", "menos", "cuarto.", "y", "nunca"], answer: ["Son", "las", "nueve", "menos", "cuarto."], note: "\"Menos cuarto\" (quarter till) subtracts 15 minutes from the upcoming hour." },
+      { scene: "Reto final: coordinando una cita (más difícil)", them: "¿A qué hora es la reunión, y vas a llegar temprano o tarde?", themEn: "What time is the meeting, and are you going to arrive early or late?", promptEn: "Say: The meeting is at a quarter till nine, and I'm going to arrive early, at exactly eight-thirty.", promptEs: "Responde con toda la información.", bank: ["La", "reunión", "es", "a", "las", "nueve", "menos", "cuarto,", "y", "voy", "a", "llegar", "temprano,", "a", "las", "ocho", "y", "media", "en", "punto.", "nunca"], answer: ["La", "reunión", "es", "a", "las", "nueve", "menos", "cuarto,", "y", "voy", "a", "llegar", "temprano,", "a", "las", "ocho", "y", "media", "en", "punto."], note: "A long, real scheduling sentence stacking three time expressions from this lesson." }
+    ]
+  },
+  gustos: {
+    label: "11 · Gustos",
+    vocab: [
+      { es: "Me gusta / Me gustan", en: "I like (singular thing) / I like (plural things)", tip: "Gustar agrees with the THING liked, not with you — this is the #1 trap for beginners." },
+      { es: "No me gusta", en: "I don't like", tip: "" },
+      { es: "¿Te gusta...?", en: "Do you like...?", tip: "" },
+      { es: "A mí me encanta", en: "I love (stronger than gustar)", tip: "", example: "Me encanta la música. (I love music.)" },
+      { es: "A él/ella le gusta", en: "He/she likes", tip: "\"Le\" replaces \"me/te\" when talking about someone else." },
+      { es: "A nosotros nos gusta", en: "We like", tip: "\"Nos\" is the \"we\" version — same pattern, different pronoun." },
+      { es: "Me gusta más / Prefiero", en: "I like more / I prefer", tip: "\"Prefiero\" is its own regular verb, doesn't follow the gustar pattern." },
+      { es: "No me gusta nada", en: "I don't like it at all", tip: "\"Nada\" here intensifies the negative — strong dislike." }
+    ],
+    scenes: [
+      { scene: "Preguntando sobre el café", them: "¿Te gusta el café?", themEn: "Do you like coffee?", promptEn: "Say: Yes, I like it a lot.", promptEs: "Responde sobre el café.", bank: ["Sí,", "me", "gusta", "mucho.", "gustan", "nunca"], answer: ["Sí,", "me", "gusta", "mucho."], note: "\"El café\" is singular, so \"gusta\" — not \"gustan.\"" },
+      { scene: "Preguntando sobre los deportes", them: "¿Te gustan los deportes?", themEn: "Do you like sports?", promptEn: "Say: No, I don't like sports.", promptEs: "Responde sobre los deportes.", bank: ["No,", "no", "me", "gustan", "los", "deportes.", "gusta", "nunca"], answer: ["No,", "no", "me", "gustan", "los", "deportes."], note: "\"Los deportes\" is plural, so it needs \"gustan,\" matching the plural thing being liked." },
+      { scene: "Hablando de otra persona", them: "¿A tu hermana le gusta la música?", themEn: "Does your sister like music?", promptEn: "Say: Yes, she loves music.", promptEs: "Responde sobre tu hermana.", bank: ["Sí,", "le", "encanta", "la", "música.", "me", "nunca"], answer: ["Sí,", "le", "encanta", "la", "música."], note: "\"Le\" (not \"me\" or \"te\") because the liking belongs to someone else (tu hermana)." },
+      { scene: "Hablando de gustos compartidos", them: "¿A ustedes les gusta viajar?", themEn: "Do you all like to travel?", promptEn: "Say: Yes, we like to travel a lot.", promptEs: "Responde por el grupo.", bank: ["Sí,", "nos", "gusta", "viajar", "mucho.", "le", "nunca"], answer: ["Sí,", "nos", "gusta", "viajar", "mucho."], note: "\"Nos gusta\" + infinitive (viajar) — always singular \"gusta\" before a verb, regardless of who's speaking." },
+      { scene: "Prefiriendo una cosa sobre otra", them: "¿Prefieres el café o el té?", themEn: "Do you prefer coffee or tea?", promptEn: "Say: I like coffee more.", promptEs: "Expresa tu preferencia.", bank: ["Me", "gusta", "más", "el", "café.", "nunca"], answer: ["Me", "gusta", "más", "el", "café."], note: "\"Me gusta más\" (I like more) is a simple way to express preference without switching to a whole new verb." },
+      { scene: "Reto final: gustos y disgustos (más difícil)", them: "¿Qué te gusta y qué no te gusta de la comida picante?", themEn: "What do you like and not like about spicy food?", promptEn: "Say: I love spicy food, but I don't like it at all when it's too hot.", promptEs: "Combina un gusto y un disgusto.", bank: ["Me", "encanta", "la", "comida", "picante,", "pero", "no", "me", "gusta", "nada", "cuando", "es", "demasiado", "picante.", "nunca"], answer: ["Me", "encanta", "la", "comida", "picante,", "pero", "no", "me", "gusta", "nada", "cuando", "es", "demasiado", "picante."], note: "Stacks a strong like (\"me encanta\") against a strong dislike (\"no me gusta nada\") in one contrasting sentence — real opinion-sharing." }
+    ]
+  },
+  preguntas: {
+    label: "12 · Preguntas",
+    vocab: [
+      { es: "¿Qué? / ¿Quién?", en: "What? / Who?", tip: "" },
+      { es: "¿Dónde? / ¿Adónde?", en: "Where? / (To) where?", tip: "\"Adónde\" is for movement toward a place; \"dónde\" is for static location." },
+      { es: "¿Cuándo?", en: "When?", tip: "" },
+      { es: "¿Cómo? / ¿Por qué?", en: "How? / Why?", tip: "" },
+      { es: "¿Cuánto/a? / ¿Cuántos/as?", en: "How much? / How many?", tip: "Agrees in gender and number with the noun that follows." },
+      { es: "¿Cuál?", en: "Which?", tip: "" },
+      { es: "¿A qué hora?", en: "At what time?", tip: "" },
+      { es: "¿Verdad? / ¿No?", en: "Right? / Isn't it?", tip: "Tag questions — added to the end of a statement to confirm it." }
+    ],
+    scenes: [
+      { scene: "Alguien menciona algo sin explicar", them: "Tengo algo importante que decirte.", themEn: "I have something important to tell you.", promptEn: "Ask: What is it?", promptEs: "Pregunta qué es.", bank: ["¿Qué", "es?", "quién", "nunca"], answer: ["¿Qué", "es?"], note: "\"¿Qué?\" asks for a thing/explanation — the natural follow-up here." },
+      { scene: "Alguien menciona un lugar sin decir cuál", them: "Voy a un lugar especial este fin de semana.", themEn: "I'm going to a special place this weekend.", promptEn: "Ask: Where (to)?", promptEs: "Pregunta adónde.", bank: ["¿Adónde?", "dónde", "cuándo", "nunca"], answer: ["¿Adónde?"], note: "\"¿Adónde?\" because it's asking about movement toward a destination, not a static location." },
+      { scene: "Alguien anuncia que llega pronto", them: "Llego mañana.", themEn: "I arrive tomorrow.", promptEn: "Ask: At what time?", promptEs: "Pregunta la hora.", bank: ["¿A", "qué", "hora?", "dónde", "nunca"], answer: ["¿A", "qué", "hora?"], note: "\"¿A qué hora?\" is the specific version of \"when\" for a clock time, rather than just \"¿cuándo?\"" },
+      { scene: "Confirmando algo con una pregunta de etiqueta", them: "Vamos a llegar tarde.", themEn: "We're going to arrive late.", promptEn: "Say: We're going to arrive late, right?", promptEs: "Confirma con una pregunta de etiqueta.", bank: ["Vamos", "a", "llegar", "tarde,", "¿verdad?", "no", "nunca"], answer: ["Vamos", "a", "llegar", "tarde,", "¿verdad?"], note: "Tag questions (\"¿verdad?\", \"¿no?\") turn any statement into a confirmation question without changing word order." },
+      { scene: "Preguntando cuántas cosas hay", them: "Tengo varios hermanos.", themEn: "I have several siblings.", promptEn: "Ask: How many?", promptEs: "Pregunta cuántos.", bank: ["¿Cuántos?", "cuántas", "cuánto", "nunca"], answer: ["¿Cuántos?"], note: "\"¿Cuántos?\" is masculine plural to match \"hermanos\" — it changes form to agree with what's being counted." },
+      { scene: "Reto final: entrevistando a alguien nuevo (más difícil)", them: "Voy a mudarme a un lugar nuevo pronto.", themEn: "I'm going to move to a new place soon.", promptEn: "Ask: Where (to), when, and why?", promptEs: "Haz tres preguntas seguidas.", bank: ["¿Adónde?", "¿Cuándo?", "¿Por", "qué?", "dónde", "nunca"], answer: ["¿Adónde?", "¿Cuándo?", "¿Por", "qué?"], note: "Real curiosity often fires off several question words in a row — this is exactly how a natural follow-up conversation sounds." }
     ]
   }
+
 };
 
-
-DATA.pasatiempos = {
-  label: "8 · Los pasatiempos",
-  vocab: [
-    { es: "el fútbol / el baloncesto", en: "soccer / basketball", tip: "", example: "Juego al fútbol los sábados. (I play soccer on Saturdays.)" },
-    { es: "practicar deportes", en: "to play sports", tip: "", example: "Me gusta practicar deportes. (I like to play sports.)" },
-    { es: "pasear / ir de excursión", en: "to take a walk / to go hiking", tip: "" },
-    { es: "el fin de semana", en: "the weekend", tip: "", example: "¿Qué vas a hacer el fin de semana? (What are you going to do this weekend?)" },
-    { es: "favorito/a", en: "favorite", tip: "", example: "Mi deporte favorito es el béisbol. (My favorite sport is baseball.)" },
-    { es: "Voy a + [infinitivo]", en: "I'm going to + [verb]", tip: "ir + a + infinitive is how you talk about future plans — like English 'going to.'" },
-    { es: "¿Quieres...?", en: "Do you want...?", tip: "Used to invite someone to do something." }
-  ],
-  scenes: [
-    { scene: "Alguien pregunta tus planes", them: "¿Qué vas a hacer el fin de semana?", themEn: "What are you going to do this weekend?", promptEn: "Say: I'm going to play soccer.", promptEs: "Di tu plan.", bank: ["Voy", "a", "jugar", "al", "fútbol.", "juego", "nunca"], answer: ["Voy", "a", "jugar", "al", "fútbol."], note: "\"Voy a\" + infinitive (jugar) = \"I'm going to play\" — the standard way to talk about future plans." },
-    { scene: "Una invitación", them: "¿Quieres ir de excursión conmigo?", themEn: "Do you want to go hiking with me?", promptEn: "Say: Yes, I'd like that a lot.", promptEs: "Acepta la invitación.", bank: ["Sí,", "me", "gustaría", "mucho.", "no", "nunca"], answer: ["Sí,", "me", "gustaría", "mucho."], note: "\"Me gustaría\" (I would like) is a softer, more polite version of \"quiero\" — great for accepting invitations." },
-    { scene: "Hablando de deportes favoritos", them: "¿Cuál es tu deporte favorito?", themEn: "What's your favorite sport?", promptEn: "Say: My favorite sport is basketball.", promptEs: "Di tu deporte favorito.", bank: ["Mi", "deporte", "favorito", "es", "el", "baloncesto.", "nunca"], answer: ["Mi", "deporte", "favorito", "es", "el", "baloncesto."], note: "\"Mi deporte favorito es...\" is a direct, simple pattern you can reuse for any favorite (comida, película, etc.)." }
-  ]
-};
-
-DATA.decompras = {
-  label: "9 · ¡De compras!",
-  vocab: [
-    { es: "la tienda / el precio", en: "the store / the price", tip: "" },
-    { es: "barato/a / caro/a", en: "cheap / expensive", tip: "", example: "Esta camisa es muy cara. (This shirt is very expensive.)" },
-    { es: "¿Cuánto cuesta?", en: "How much does it cost?", tip: "" },
-    { es: "Cuesta...", en: "It costs...", tip: "", example: "Cuesta treinta dólares. (It costs thirty dollars.)" },
-    { es: "pagar en efectivo / con tarjeta", en: "to pay in cash / by card", tip: "" },
-    { es: "una rebaja", en: "a sale/discount", tip: "" }
-  ],
-  scenes: [
-    { scene: "Preguntando el precio", them: "¿Cuánto cuesta esta camisa?", themEn: "How much does this shirt cost?", promptEn: "Say: It costs thirty dollars.", promptEs: "Di el precio.", bank: ["Cuesta", "treinta", "dólares.", "es", "nunca"], answer: ["Cuesta", "treinta", "dólares."], note: "\"Cuesta\" (it costs) comes from \"costar\" — used constantly when shopping." },
-    { scene: "En la caja", them: "¿Cómo va a pagar?", themEn: "How are you going to pay?", promptEn: "Say: I'm going to pay with card.", promptEs: "Di cómo vas a pagar.", bank: ["Voy", "a", "pagar", "con", "tarjeta.", "nunca", "efectivo"], answer: ["Voy", "a", "pagar", "con", "tarjeta."], note: "Same \"voy a\" + infinitive pattern from pasatiempos — it works for any future action, not just plans with friends." },
-    { scene: "Hay una rebaja", them: "Esta tienda tiene una rebaja hoy.", themEn: "This store has a sale today.", promptEn: "Say: Great! I like cheap things.", promptEs: "Reacciona a la noticia.", bank: ["¡Qué", "bueno!", "Me", "gustan", "las", "cosas", "baratas.", "nunca"], answer: ["¡Qué", "bueno!", "Me", "gustan", "las", "cosas", "baratas."], note: "\"Las cosas baratas\" (cheap things) — \"baratas\" agrees in gender/number with \"cosas\" (feminine plural)." }
-  ]
-};
-
-DATA.lahora = {
-  label: "10 · La hora",
-  vocab: [
-    { es: "¿Qué hora es?", en: "What time is it?", tip: "" },
-    { es: "Es la una / Son las dos", en: "It's one o'clock / It's two o'clock", tip: "\"Es\" only for one o'clock, \"son\" for every other hour." },
-    { es: "y media / y cuarto", en: "half past / quarter past", tip: "", example: "Son las tres y media. (It's three-thirty.)" },
-    { es: "menos cuarto", en: "quarter till", tip: "", example: "Es la una menos cuarto. (It's a quarter till one.)" },
-    { es: "de la mañana / tarde / noche", en: "in the morning / afternoon / at night", tip: "" }
-  ],
-  scenes: [
-    { scene: "Preguntando la hora", them: "¿Qué hora es?", themEn: "What time is it?", promptEn: "Say: It's three o'clock.", promptEs: "Di la hora.", bank: ["Son", "las", "tres.", "es", "nunca"], answer: ["Son", "las", "tres."], note: "\"Son las\" is used for every hour except one o'clock (\"es la una\")." },
-    { scene: "Preguntando a qué hora es la clase", them: "¿A qué hora es la clase?", themEn: "What time is the class?", promptEn: "Say: It's at nine in the morning.", promptEs: "Di la hora de la clase.", bank: ["Es", "a", "las", "nueve", "de", "la", "mañana.", "nunca"], answer: ["Es", "a", "las", "nueve", "de", "la", "mañana."], note: "\"A qué hora\" (at what time) needs \"a la/a las\" in the answer — different from just \"¿Qué hora es?\"" },
-    { scene: "Diciendo la media hora", them: "¿Qué hora es?", themEn: "What time is it?", promptEn: "Say: It's one-thirty.", promptEs: "Di la hora y media.", bank: ["Es", "la", "una", "y", "media.", "son", "nunca"], answer: ["Es", "la", "una", "y", "media."], note: "One o'clock always uses \"es la una,\" never \"son.\"" }
-  ]
-};
-
-DATA.gustos = {
-  label: "11 · Gustos",
-  vocab: [
-    { es: "Me gusta / Me gustan", en: "I like (singular thing) / I like (plural things)", tip: "Gustar agrees with the THING liked, not with you — this is the #1 trap for beginners." },
-    { es: "No me gusta", en: "I don't like", tip: "" },
-    { es: "¿Te gusta...?", en: "Do you like...?", tip: "" },
-    { es: "A mí me encanta", en: "I love (stronger than gustar)", tip: "", example: "Me encanta la música. (I love music.)" },
-    { es: "A él/ella le gusta", en: "He/she likes", tip: "\"Le\" replaces \"me/te\" when talking about someone else." }
-  ],
-  scenes: [
-    { scene: "Preguntando sobre el café", them: "¿Te gusta el café?", themEn: "Do you like coffee?", promptEn: "Say: Yes, I like it a lot.", promptEs: "Responde sobre el café.", bank: ["Sí,", "me", "gusta", "mucho.", "gustan", "nunca"], answer: ["Sí,", "me", "gusta", "mucho."], note: "\"El café\" is singular, so \"gusta\" — not \"gustan.\"" },
-    { scene: "Preguntando sobre los deportes", them: "¿Te gustan los deportes?", themEn: "Do you like sports?", promptEn: "Say: No, I don't like sports.", promptEs: "Responde sobre los deportes.", bank: ["No,", "no", "me", "gustan", "los", "deportes.", "gusta", "nunca"], answer: ["No,", "no", "me", "gustan", "los", "deportes."], note: "\"Los deportes\" is plural, so it needs \"gustan,\" matching the plural thing being liked." },
-    { scene: "Hablando de otra persona", them: "¿A tu hermana le gusta la música?", themEn: "Does your sister like music?", promptEn: "Say: Yes, she loves music.", promptEs: "Responde sobre tu hermana.", bank: ["Sí,", "le", "encanta", "la", "música.", "me", "nunca"], answer: ["Sí,", "le", "encanta", "la", "música."], note: "\"Le\" (not \"me\" or \"te\") because the liking belongs to someone else (tu hermana)." }
-  ]
-};
-
-DATA.preguntas = {
-  label: "12 · Preguntas",
-  vocab: [
-    { es: "¿Qué? / ¿Quién?", en: "What? / Who?", tip: "" },
-    { es: "¿Dónde? / ¿Cuándo?", en: "Where? / When?", tip: "" },
-    { es: "¿Cómo? / ¿Por qué?", en: "How? / Why?", tip: "" },
-    { es: "¿Cuánto/a? / ¿Cuál?", en: "How much? / Which?", tip: "" },
-    { es: "¿A qué hora?", en: "At what time?", tip: "" }
-  ],
-  scenes: [
-    { scene: "Alguien menciona algo sin explicar", them: "Tengo algo importante que decirte.", themEn: "I have something important to tell you.", promptEn: "Ask: What is it?", promptEs: "Pregunta qué es.", bank: ["¿Qué", "es?", "quién", "nunca"], answer: ["¿Qué", "es?"], note: "\"¿Qué?\" asks for a thing/explanation — the natural follow-up here." },
-    { scene: "Alguien menciona un lugar sin decir cuál", them: "Voy a un lugar especial este fin de semana.", themEn: "I'm going to a special place this weekend.", promptEn: "Ask: Where?", promptEs: "Pregunta dónde.", bank: ["¿Dónde?", "cuándo", "nunca"], answer: ["¿Dónde?"], note: "\"¿Dónde?\" asks specifically for a location." },
-    { scene: "Alguien anuncia que llega pronto", them: "Llego mañana.", themEn: "I arrive tomorrow.", promptEn: "Ask: At what time?", promptEs: "Pregunta la hora.", bank: ["¿A", "qué", "hora?", "dónde", "nunca"], answer: ["¿A", "qué", "hora?"], note: "\"¿A qué hora?\" is the specific version of \"when\" for a clock time, rather than just \"¿cuándo?\"" }
-  ]
-};
 let currentMode = 'en';
 let track = ORDER[0];
 let sceneIdx = 0;
