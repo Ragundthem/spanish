@@ -65,6 +65,35 @@
   button.grade-yes { background: var(--sage); border: none; color: white; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; cursor: pointer; font-weight: 600; }
   .review-empty { text-align: center; padding: 30px 16px; color: #4b5a55; }
 
+  .gloss-search {
+    width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line);
+    font-size: 15px; margin-bottom: 8px; box-sizing: border-box; font-family: var(--font-body);
+  }
+  .gloss-count { font-size: 12px; color: #6b7873; margin-bottom: 10px; }
+  .gloss-list { display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto; }
+  .gloss-item { background: #FBF8F1; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+  .gloss-source { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--sage); font-weight: 600; margin-bottom: 3px; }
+  .gloss-es { font-family: var(--font-display); font-size: 17px; color: var(--teal); }
+  .gloss-en { font-size: 13.5px; color: #4b5a55; }
+  .gloss-ex { font-size: 12.5px; color: var(--papaya); margin-top: 3px; }
+
+  .freewrite-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 13px; color: #4b5a55; }
+  .freewrite-toggle {
+    width: 38px; height: 22px; border-radius: 999px; background: var(--line);
+    position: relative; cursor: pointer; flex-shrink: 0; transition: background .15s;
+  }
+  .freewrite-toggle.on { background: var(--papaya); }
+  .freewrite-toggle .knob {
+    width: 18px; height: 18px; border-radius: 50%; background: white; position: absolute;
+    top: 2px; left: 2px; transition: left .15s;
+  }
+  .freewrite-toggle.on .knob { left: 18px; }
+  .write-input {
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: 2px solid var(--line);
+    font-size: 16px; box-sizing: border-box; font-family: var(--font-body); margin-bottom: 14px;
+  }
+  .write-input:focus { outline: none; border-color: var(--sage); }
+
   .thread { background: var(--panel); border-radius: 18px; padding: 22px 22px 26px; border: 1px solid var(--line); box-shadow: 0 2px 0 var(--line); }
   .scene-label { font-size: 12px; color: var(--sage); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
 
@@ -131,6 +160,7 @@
   </div>
 
   <div class="modes" id="modes"></div>
+  <div class="freewrite-row" id="freewriteRow"></div>
   <div class="tabs" id="tabs"></div>
 
   <div class="thread" id="threadRoot"></div>
@@ -156,7 +186,7 @@ function showError(err) {
 }
 window.addEventListener('error', (e) => showError(e.error || e.message));
 
-const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida', 'pasatiempos', 'decompras', 'lahora', 'gustos', 'preguntas'];
+const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida', 'pasatiempos', 'decompras', 'lahora', 'gustos', 'preguntas', 'pasado', 'futuro', 'pronombres', 'imperfecto', 'direcciones', 'clima', 'salud'];
 
 const DATA = {
   cero: {
@@ -449,9 +479,140 @@ const DATA = {
       { scene: "Preguntando cuántas cosas hay", them: "Tengo varios hermanos.", themEn: "I have several siblings.", promptEn: "Ask: How many?", promptEs: "Pregunta cuántos.", bank: ["¿Cuántos?", "cuántas", "cuánto", "nunca"], answer: ["¿Cuántos?"], note: "\"¿Cuántos?\" is masculine plural to match \"hermanos\" — it changes form to agree with what's being counted." },
       { scene: "Reto final: entrevistando a alguien nuevo (más difícil)", them: "Voy a mudarme a un lugar nuevo pronto.", themEn: "I'm going to move to a new place soon.", promptEn: "Ask: Where (to), when, and why?", promptEs: "Haz tres preguntas seguidas.", bank: ["¿Adónde?", "¿Cuándo?", "¿Por", "qué?", "dónde", "nunca"], answer: ["¿Adónde?", "¿Cuándo?", "¿Por", "qué?"], note: "Real curiosity often fires off several question words in a row — this is exactly how a natural follow-up conversation sounds." }
     ]
+  },
+  pasado: {
+    label: "13 · El pasado",
+    vocab: [
+      { es: "hablé / comí / viví", en: "I spoke / I ate / I lived", tip: "Regular preterite yo endings: -ar verbs end -é, -er/-ir verbs end -í. This is how you talk about something that already happened and finished." },
+      { es: "ayer / anoche / la semana pasada", en: "yesterday / last night / last week", tip: "" },
+      { es: "fui (ir) / fui (ser)", en: "I went / I was", tip: "\"Fui\" is irregular and identical for both ir and ser in the preterite — context tells you which one is meant." },
+      { es: "hice / tuve", en: "I did/made / I had", tip: "Irregular preterites of hacer and tener — very common, worth memorizing directly." },
+      { es: "¿Qué hiciste?", en: "What did you do?", tip: "The \"tú\" preterite form of hacer — used constantly to ask about someone's day." },
+      { es: "vi / comí / dormí", en: "I saw / I ate / I slept", tip: "\"Vi\" (from ver) is irregular and short — easy to mix up with \"vi\" meaning nothing else, just remember it's \"I saw.\"" },
+      { es: "Fue muy divertido/aburrido", en: "It was very fun/boring", tip: "\"Fue\" here is the ser preterite, describing how something was overall." },
+      { es: "el año pasado / hace dos días", en: "last year / two days ago", tip: "\"Hace\" + time = \"[time] ago\" — a very common way to place something in the past." }
+    ],
+    scenes: [
+      { scene: "Preguntando qué hiciste ayer", them: "¿Qué hiciste ayer?", themEn: "What did you do yesterday?", promptEn: "Say: Yesterday I worked a lot.", promptEs: "Di qué hiciste ayer.", bank: ["Ayer", "trabajé", "mucho.", "trabajo", "nunca"], answer: ["Ayer", "trabajé", "mucho."], note: "\"Trabajé\" — regular -ar preterite (yo form ends in -é)." },
+      { scene: "Preguntando adónde fuiste", them: "¿Adónde fuiste el fin de semana?", themEn: "Where did you go this weekend?", promptEn: "Say: I went to the beach.", promptEs: "Di adónde fuiste.", bank: ["Fui", "a", "la", "playa.", "voy", "nunca"], answer: ["Fui", "a", "la", "playa."], note: "\"Fui\" (irregular) = \"I went,\" from the verb ir." },
+      { scene: "Preguntando qué comiste", them: "¿Qué comiste anoche?", themEn: "What did you eat last night?", promptEn: "Say: I ate pizza.", promptEs: "Di qué comiste.", bank: ["Comí", "pizza.", "como", "nunca"], answer: ["Comí", "pizza."], note: "\"Comí\" — regular -er preterite (yo form ends in -í)." },
+      { scene: "Describiendo cómo fue algo", them: "¿Cómo fue tu viaje?", themEn: "How was your trip?", promptEn: "Say: It was very fun.", promptEs: "Describe cómo fue.", bank: ["Fue", "muy", "divertido.", "es", "nunca"], answer: ["Fue", "muy", "divertido."], note: "\"Fue\" here is the ser preterite — used to sum up how an experience was overall." },
+      { scene: "Usando 'tuve'", them: "¿Tuviste tiempo para descansar?", themEn: "Did you have time to rest?", promptEn: "Say: Yes, I had a lot of time.", promptEs: "Responde con 'tuve'.", bank: ["Sí,", "tuve", "mucho", "tiempo.", "tengo", "nunca"], answer: ["Sí,", "tuve", "mucho", "tiempo."], note: "\"Tuve\" — irregular preterite of tener, extremely common in past-tense conversation." },
+      { scene: "Reto final: contando tu día de ayer (más difícil)", them: "Cuéntame todo sobre ayer — ¿qué hiciste, adónde fuiste, y cómo fue?", themEn: "Tell me all about yesterday — what did you do, where did you go, and how was it?", promptEn: "Say: Yesterday I worked in the morning, I went to the beach in the afternoon, and it was a very fun day.", promptEs: "Cuenta una historia completa del pasado.", bank: ["Ayer", "trabajé", "por", "la", "mañana,", "fui", "a", "la", "playa", "por", "la", "tarde,", "y", "fue", "un", "día", "muy", "divertido.", "nunca"], answer: ["Ayer", "trabajé", "por", "la", "mañana,", "fui", "a", "la", "playa", "por", "la", "tarde,", "y", "fue", "un", "día", "muy", "divertido."], note: "A full past-tense narrative combining a regular -ar preterite, the irregular \"fui,\" and \"fue\" — this is real storytelling about your day." }
+    ]
+  },
+  futuro: {
+    label: "14 · El futuro",
+    vocab: [
+      { es: "hablaré / comeré / viviré", en: "I will speak / I will eat / I will live", tip: "Future tense uses the SAME ending for all three verb types (-ar/-er/-ir) — unlike present tense, there's only one pattern to learn." },
+      { es: "mañana / la próxima semana / el año que viene", en: "tomorrow / next week / next year", tip: "" },
+      { es: "Iré / Seré", en: "I will go / I will be", tip: "Both regular in the future, even though they're irregular elsewhere." },
+      { es: "Tendré / Haré", en: "I will have / I will do/make", tip: "Irregular future stems — tendr- and har- replace the usual infinitive stem, but the endings stay the same as regular verbs." },
+      { es: "¿Qué harás?", en: "What will you do?", tip: "The \"tú\" future form of hacer." },
+      { es: "Podré / Querré / Sabré", en: "I will be able to / I will want / I will know", tip: "More irregular future stems — poder→podr-, querer→querr-, saber→sabr-." },
+      { es: "algún día", en: "someday", tip: "" }
+    ],
+    scenes: [
+      { scene: "Preguntando planes de mañana", them: "¿Qué harás mañana?", themEn: "What will you do tomorrow?", promptEn: "Say: Tomorrow I will work.", promptEs: "Di tu plan de mañana.", bank: ["Mañana", "trabajaré.", "trabajo", "nunca"], answer: ["Mañana", "trabajaré."], note: "\"Trabajaré\" — regular future, -ar verb ending in -é, no irregular stem needed." },
+      { scene: "Hablando del futuro lejano", them: "¿Dónde vivirás en el futuro?", themEn: "Where will you live in the future?", promptEn: "Say: I will live in Colombia.", promptEs: "Di dónde vivirás.", bank: ["Viviré", "en", "Colombia.", "vivo", "nunca"], answer: ["Viviré", "en", "Colombia."], note: "\"Viviré\" — regular future, -ir verb, same -é ending as -ar and -er verbs." },
+      { scene: "Usando 'tendré'", them: "¿Tendrás tiempo la próxima semana?", themEn: "Will you have time next week?", promptEn: "Say: Yes, I will have time.", promptEs: "Responde con 'tendré'.", bank: ["Sí,", "tendré", "tiempo.", "tengo", "nunca"], answer: ["Sí,", "tendré", "tiempo."], note: "\"Tendré\" — irregular future stem (tendr-) but the regular future ending (-é)." },
+      { scene: "Usando 'haré'", them: "¿Qué harás este fin de semana?", themEn: "What will you do this weekend?", promptEn: "Say: I will exercise.", promptEs: "Di tu plan de fin de semana.", bank: ["Haré", "ejercicio.", "hago", "nunca"], answer: ["Haré", "ejercicio."], note: "\"Haré\" — irregular future stem (har-) from hacer." },
+      { scene: "Hablando de la felicidad futura", them: "¿Serás feliz algún día?", themEn: "Will you be happy someday?", promptEn: "Say: Yes, I will be very happy someday.", promptEs: "Responde sobre tu futuro.", bank: ["Sí,", "seré", "muy", "feliz", "algún", "día.", "soy", "nunca"], answer: ["Sí,", "seré", "muy", "feliz", "algún", "día."], note: "\"Seré\" — the future of ser is fully regular, even though ser is irregular almost everywhere else." },
+      { scene: "Reto final: tus planes de vida (más difícil)", them: "Cuéntame tus planes — ¿qué harás, dónde vivirás, y serás feliz?", themEn: "Tell me your plans — what will you do, where will you live, and will you be happy?", promptEn: "Say: I will exercise, I will live in Colombia, and I will be very happy.", promptEs: "Describe tus planes futuros completos.", bank: ["Haré", "ejercicio,", "viviré", "en", "Colombia,", "y", "seré", "muy", "feliz.", "nunca"], answer: ["Haré", "ejercicio,", "viviré", "en", "Colombia,", "y", "seré", "muy", "feliz."], note: "Stacks an irregular future (haré), a regular future (viviré), and another regular future (seré) — real future-talk mixes regular and irregular verbs constantly." }
+    ]
+  },
+  pronombres: {
+    label: "15 · Pronombres de objeto",
+    vocab: [
+      { es: "lo / la", en: "it (masc. / fem.)", tip: "Replaces a specific thing already mentioned — \"lo\" for masculine nouns, \"la\" for feminine." },
+      { es: "los / las", en: "them (masc. / fem.)", tip: "Plural versions of lo/la." },
+      { es: "me / te / nos", en: "me / you / us", tip: "Same words work as both direct AND indirect object pronouns." },
+      { es: "le / les", en: "to him/her / to them", tip: "Indirect object — the person receiving the action, not the thing itself." },
+      { es: "Te lo doy", en: "I give it to you", tip: "Two pronouns stack: indirect (te) before direct (lo)." },
+      { es: "¿Tienes mi libro? Sí, lo tengo.", en: "Do you have my book? Yes, I have it.", tip: "This is the core pattern — the pronoun replaces the noun entirely, don't repeat it." }
+    ],
+    scenes: [
+      { scene: "Reemplazando un objeto masculino", them: "¿Tienes mi libro?", themEn: "Do you have my book?", promptEn: "Say: Yes, I have it.", promptEs: "Responde usando 'lo'.", bank: ["Sí,", "lo", "tengo.", "la", "nunca"], answer: ["Sí,", "lo", "tengo."], note: "\"Lo\" replaces \"el libro\" (masculine) — no need to repeat the noun." },
+      { scene: "Reemplazando un objeto femenino", them: "¿Ves la película?", themEn: "Are you watching the movie?", promptEn: "Say: Yes, I'm watching it.", promptEs: "Responde usando 'la'.", bank: ["Sí,", "la", "veo.", "lo", "nunca"], answer: ["Sí,", "la", "veo."], note: "\"La\" replaces \"la película\" (feminine)." },
+      { scene: "Reemplazando un objeto plural", them: "¿Tienes mis llaves?", themEn: "Do you have my keys?", promptEn: "Say: Yes, I have them.", promptEs: "Responde usando 'las'.", bank: ["Sí,", "las", "tengo.", "los", "nunca"], answer: ["Sí,", "las", "tengo."], note: "\"Las\" — feminine plural, matching \"llaves.\"" },
+      { scene: "Usando un pronombre indirecto", them: "¿Le diste el regalo a tu madre?", themEn: "Did you give your mom the gift?", promptEn: "Say: Yes, I gave it to her.", promptEs: "Responde con 'le'.", bank: ["Sí,", "le", "di", "el", "regalo.", "lo", "nunca"], answer: ["Sí,", "le", "di", "el", "regalo."], note: "\"Le\" (to her) refers to the person receiving — different from \"lo/la,\" which would replace the gift itself." },
+      { scene: "Reto final: combinando dos pronombres (más difícil)", them: "¿Tienes mi libro, y me lo puedes dar?", themEn: "Do you have my book, and can you give it to me?", promptEn: "Say: Yes, I have it, and I'll give it to you.", promptEs: "Combina dos pronombres en una respuesta.", bank: ["Sí,", "lo", "tengo,", "y", "te", "lo", "doy.", "nunca"], answer: ["Sí,", "lo", "tengo,", "y", "te", "lo", "doy."], note: "\"Te lo doy\" stacks two pronouns: \"te\" (to you) before \"lo\" (it) — this exact order is fixed in Spanish." }
+    ]
+  },
+  imperfecto: {
+    label: "16 · El imperfecto",
+    vocab: [
+      { es: "hablaba / comía / vivía", en: "I used to speak / eat / live", tip: "Regular imperfect: -ar verbs end -aba, -er/-ir verbs end -ía. Used for repeated or background past actions." },
+      { es: "Cuando era niño/a...", en: "When I was a child...", tip: "\"Era\" — one of only three irregular verbs in the imperfect." },
+      { es: "era / iba / veía", en: "I was / I used to go / I used to see", tip: "Ser, ir, and ver are the ONLY irregular verbs in the imperfect tense — everything else is regular." },
+      { es: "Siempre jugaba / Todos los días...", en: "I always used to play / Every day...", tip: "Imperfect pairs naturally with words implying repetition." },
+      { es: "Preterite vs. imperfecto", en: "\"what happened\" vs. \"what things were like\"", tip: "Preterite = a completed event. Imperfect = ongoing state, habit, or background description. \"Jugué\" (I played, once) vs. \"jugaba\" (I used to play, regularly)." }
+    ],
+    scenes: [
+      { scene: "Hablando de dónde vivías", them: "¿Dónde vivías cuando eras niño?", themEn: "Where did you live when you were a child?", promptEn: "Say: I lived in Mexico.", promptEs: "Di dónde vivías.", bank: ["Vivía", "en", "México.", "viví", "nunca"], answer: ["Vivía", "en", "México."], note: "\"Vivía\" — regular imperfect, describing an ongoing past state, not a single completed event." },
+      { scene: "Hablando de una costumbre pasada", them: "¿Qué hacías los fines de semana de niño?", themEn: "What did you use to do on weekends as a kid?", promptEn: "Say: I used to play soccer.", promptEs: "Describe tu costumbre.", bank: ["Jugaba", "fútbol.", "jugué", "nunca"], answer: ["Jugaba", "fútbol."], note: "\"Jugaba\" (used to play) — a repeated childhood habit, the classic imperfect use case." },
+      { scene: "Usando el verbo irregular 'ir'", them: "¿Ibas a la escuela cerca de tu casa?", themEn: "Did you use to go to school near your house?", promptEn: "Say: Yes, I used to go to the school nearby.", promptEs: "Responde con 'iba'.", bank: ["Sí,", "iba", "a", "la", "escuela", "cerca.", "fui", "nunca"], answer: ["Sí,", "iba", "a", "la", "escuela", "cerca."], note: "\"Iba\" — irregular imperfect of ir, one of only three irregular verbs in this tense." },
+      { scene: "Contrastando preterite e imperfecto", them: "¿Jugabas fútbol todos los días, o solo una vez?", themEn: "Did you play soccer every day, or just once?", promptEn: "Say: I used to play every day, but yesterday I played only once.", promptEs: "Usa las dos formas del pasado.", bank: ["Jugaba", "todos", "los", "días,", "pero", "ayer", "jugué", "solo", "una", "vez.", "nunca"], answer: ["Jugaba", "todos", "los", "días,", "pero", "ayer", "jugué", "solo", "una", "vez."], note: "This is the key contrast: \"jugaba\" (used to play, habitual) vs. \"jugué\" (played, one specific completed time)." },
+      { scene: "Reto final: describiendo tu niñez (más difícil)", them: "Cuéntame cómo era tu vida cuando eras niño.", themEn: "Tell me what your life was like when you were a child.", promptEn: "Say: When I was a child, I lived in Mexico, and I always used to play soccer with my friends.", promptEs: "Describe tu niñez con varios verbos en imperfecto.", bank: ["Cuando", "era", "niño,", "vivía", "en", "México,", "y", "siempre", "jugaba", "fútbol", "con", "mis", "amigos.", "nunca"], answer: ["Cuando", "era", "niño,", "vivía", "en", "México,", "y", "siempre", "jugaba", "fútbol", "con", "mis", "amigos."], note: "Three imperfect verbs stacked together — era, vivía, jugaba — this is exactly how you paint a picture of the past in Spanish." }
+    ]
+  },
+  direcciones: {
+    label: "17 · Direcciones",
+    vocab: [
+      { es: "¿Cómo llego a...?", en: "How do I get to...?", tip: "" },
+      { es: "a la izquierda / a la derecha", en: "to the left / to the right", tip: "" },
+      { es: "todo derecho", en: "straight ahead", tip: "" },
+      { es: "cerca de / lejos de", en: "near / far from", tip: "" },
+      { es: "la esquina / la cuadra", en: "the corner / the block", tip: "" },
+      { es: "Doble en la esquina", en: "Turn at the corner", tip: "\"Doblar\" = to turn, common command form for directions." },
+      { es: "Está a dos cuadras", en: "It's two blocks away", tip: "" }
+    ],
+    scenes: [
+      { scene: "Preguntando cómo llegar", them: "¿Cómo llego al banco?", themEn: "How do I get to the bank?", promptEn: "Say: It's to the right.", promptEs: "Da la dirección.", bank: ["Está", "a", "la", "derecha.", "izquierda", "nunca"], answer: ["Está", "a", "la", "derecha."], note: "\"Está a la derecha\" — simple, direct way to point someone toward something." },
+      { scene: "Preguntando si está lejos", them: "¿Está lejos?", themEn: "Is it far?", promptEn: "Say: No, it's near. Walk straight ahead.", promptEs: "Responde y da instrucciones.", bank: ["No,", "está", "cerca.", "Camine", "todo", "derecho.", "lejos", "nunca"], answer: ["No,", "está", "cerca.", "Camine", "todo", "derecho."], note: "\"Camine\" is a formal command (from caminar) — natural for giving directions to a stranger." },
+      { scene: "Dando la ubicación de la farmacia", them: "¿Dónde está la farmacia?", themEn: "Where is the pharmacy?", promptEn: "Say: It's two blocks away, on the left.", promptEs: "Da la ubicación exacta.", bank: ["Está", "a", "dos", "cuadras,", "a", "la", "izquierda.", "derecha", "nunca"], answer: ["Está", "a", "dos", "cuadras,", "a", "la", "izquierda."], note: "Combining distance (\"a dos cuadras\") with direction (\"a la izquierda\") — the natural way real directions are given." },
+      { scene: "Usando 'doble en la esquina'", them: "¿Qué hago después de caminar todo derecho?", themEn: "What do I do after walking straight ahead?", promptEn: "Say: Turn at the corner.", promptEs: "Da la siguiente instrucción.", bank: ["Doble", "en", "la", "esquina.", "camine", "nunca"], answer: ["Doble", "en", "la", "esquina."], note: "\"Doble\" — command form of doblar (to turn), essential for giving step-by-step directions." },
+      { scene: "Reto final: indicaciones completas (más difícil)", them: "Estoy perdido. ¿Cómo llego a la estación de tren?", themEn: "I'm lost. How do I get to the train station?", promptEn: "Say: Walk straight ahead, turn at the corner, and it's two blocks away, to the right.", promptEs: "Da indicaciones completas paso a paso.", bank: ["Camine", "todo", "derecho,", "doble", "en", "la", "esquina,", "y", "está", "a", "dos", "cuadras,", "a", "la", "derecha.", "nunca"], answer: ["Camine", "todo", "derecho,", "doble", "en", "la", "esquina,", "y", "está", "a", "dos", "cuadras,", "a", "la", "derecha."], note: "A complete set of real directions, stacking every phrase from this lesson into one natural sequence." }
+    ]
+  },
+  clima: {
+    label: "18 · El clima",
+    vocab: [
+      { es: "¿Qué tiempo hace?", en: "What's the weather like?", tip: "" },
+      { es: "Hace calor / frío", en: "It's hot / cold", tip: "Weather uses \"hacer,\" not \"estar\" or \"ser\" — another fixed exception like age and hunger." },
+      { es: "Hace sol / viento", en: "It's sunny / windy", tip: "" },
+      { es: "Está lloviendo / nevando", en: "It's raining / snowing", tip: "These DO use \"estar\" + present participle — an exception to the \"hace\" pattern." },
+      { es: "Hay nubes / Está nublado", en: "It's cloudy", tip: "" },
+      { es: "la temperatura / los grados", en: "the temperature / degrees", tip: "" }
+    ],
+    scenes: [
+      { scene: "Preguntando el clima", them: "¿Qué tiempo hace hoy?", themEn: "What's the weather like today?", promptEn: "Say: It's very hot.", promptEs: "Describe el clima.", bank: ["Hace", "mucho", "calor.", "frío", "nunca"], answer: ["Hace", "mucho", "calor."], note: "\"Hace calor\" uses \"hacer,\" not \"estar\" — weather expressions are a fixed exception to memorize." },
+      { scene: "Preguntando si está lloviendo", them: "¿Está lloviendo?", themEn: "Is it raining?", promptEn: "Say: Yes, it's raining a lot.", promptEs: "Responde sobre la lluvia.", bank: ["Sí,", "está", "lloviendo", "mucho.", "nevando", "nunca"], answer: ["Sí,", "está", "lloviendo", "mucho."], note: "\"Está lloviendo\" uses \"estar\" + -ndo — unlike \"hace calor,\" rain/snow use the progressive form." },
+      { scene: "Describiendo un día nublado", them: "¿Hace sol hoy?", themEn: "Is it sunny today?", promptEn: "Say: No, it's cloudy.", promptEs: "Describe las nubes.", bank: ["No,", "está", "nublado.", "sol", "nunca"], answer: ["No,", "está", "nublado."], note: "\"Nublado\" (cloudy) uses \"estar\" — a state, not a permanent trait of the sky." },
+      { scene: "Reto final: pronóstico completo (más difícil)", them: "¿Qué tiempo va a hacer mañana?", themEn: "What's the weather going to be like tomorrow?", promptEn: "Say: Tomorrow it's going to be cold and windy, and it's going to rain.", promptEs: "Da un pronóstico completo.", bank: ["Mañana", "va", "a", "hacer", "frío", "y", "viento,", "y", "va", "a", "llover.", "nunca"], answer: ["Mañana", "va", "a", "hacer", "frío", "y", "viento,", "y", "va", "a", "llover."], note: "Combines \"va a hacer\" (future weather) with \"va a llover\" — stacking future tense onto weather expressions." }
+    ]
+  },
+  salud: {
+    label: "19 · Salud y emergencias",
+    vocab: [
+      { es: "Me duele...", en: "... hurts me", tip: "\"Me duele la cabeza\" = my head hurts — literally \"the head hurts me.\"" },
+      { es: "Necesito un médico", en: "I need a doctor", tip: "" },
+      { es: "Llame a una ambulancia", en: "Call an ambulance", tip: "Formal command — critical phrase for a real emergency." },
+      { es: "Tengo fiebre / tos", en: "I have a fever / cough", tip: "Symptoms use \"tener,\" same pattern as hunger and age." },
+      { es: "Es una emergencia", en: "It's an emergency", tip: "" },
+      { es: "¿Está bien?", en: "Are you okay?", tip: "" },
+      { es: "Me siento mal/mareado", en: "I feel bad / dizzy", tip: "Reflexive \"sentirse\" — same verb from the emotional check-in lesson, applied to physical health." }
+    ],
+    scenes: [
+      { scene: "Describiendo el dolor", them: "¿Qué te duele?", themEn: "What hurts?", promptEn: "Say: My head hurts.", promptEs: "Di qué te duele.", bank: ["Me", "duele", "la", "cabeza.", "nunca"], answer: ["Me", "duele", "la", "cabeza."], note: "\"Me duele\" + body part — this pattern flips the subject compared to English (\"the head hurts me\")." },
+      { scene: "Diciendo que necesitas ayuda médica", them: "¿Es grave?", themEn: "Is it serious?", promptEn: "Say: Yes, I need a doctor.", promptEs: "Pide ayuda médica.", bank: ["Sí,", "necesito", "un", "médico.", "nunca"], answer: ["Sí,", "necesito", "un", "médico."], note: "\"Necesito\" (I need) — stronger and more urgent than \"quiero.\"" },
+      { scene: "Describiendo síntomas", them: "¿Cómo te sientes?", themEn: "How do you feel?", promptEn: "Say: I have a fever and I feel dizzy.", promptEs: "Describe tus síntomas.", bank: ["Tengo", "fiebre", "y", "me", "siento", "mareado.", "nunca"], answer: ["Tengo", "fiebre", "y", "me", "siento", "mareado."], note: "Combines \"tener\" for the symptom (fiebre) with \"sentirse\" for how you feel (mareado)." },
+      { scene: "En una emergencia real", them: "¡Alguien se cayó!", themEn: "Someone fell!", promptEn: "Say: It's an emergency! Call an ambulance!", promptEs: "Reacciona a la emergencia.", bank: ["¡Es", "una", "emergencia!", "¡Llame", "a", "una", "ambulancia!", "nunca"], answer: ["¡Es", "una", "emergencia!", "¡Llame", "a", "una", "ambulancia!"], note: "This is genuinely life-relevant Spanish — worth over-learning even though it's a heavier topic." },
+      { scene: "Reto final: en la sala de emergencias (más difícil)", them: "¿Qué le pasa, y qué necesita?", themEn: "What's wrong, and what do you need?", promptEn: "Say: My head hurts, I have a fever, and I need a doctor.", promptEs: "Describe todo tu problema de salud.", bank: ["Me", "duele", "la", "cabeza,", "tengo", "fiebre,", "y", "necesito", "un", "médico.", "nunca"], answer: ["Me", "duele", "la", "cabeza,", "tengo", "fiebre,", "y", "necesito", "un", "médico."], note: "Stacks three different health-expression patterns (doler, tener, necesitar) — exactly what you'd need to say at a real clinic." }
+    ]
   }
-
 };
+
 
 let currentMode = 'en';
 let track = ORDER[0];
@@ -461,6 +622,9 @@ let placed = [];       // array of {word, bankPos}
 let chipElements = []; // DOM refs for current practice bank, indexed by bankPos
 let checked = false;
 let inReview = false;
+let inGlossary = false;
+let freeWriteMode = false;
+let glossarySearch = '';
 let reviewQueue = [];
 let reviewPos = 0;
 
@@ -489,14 +653,16 @@ const UI_STRINGS = {
     next: 'Next →', prev: '← Previous', startPractice: 'Start practice →',
     finishLesson: 'Finish lesson →', reviewLesson: 'Review lesson', nextLessonBtn: 'Next lesson →',
     showAnswer: 'Show answer', knewIt: 'I knew it ✅', didntKnow: "I didn't know it",
-    correct: 'Correct!', almost: 'Almost. Correct answer:'
+    correct: 'Correct!', almost: 'Almost. Correct answer:',
+    freeWriteLabel: 'Type it myself (no word bank)', writePlaceholder: 'Type the sentence in Spanish...'
   },
   es: {
     listen: '🔊 Escuchar', check: 'Revisar', clear: 'Borrar', tryAgain: '🔄 Intentar de nuevo',
     next: 'Siguiente →', prev: '← Anterior', startPractice: 'Empezar práctica →',
     finishLesson: 'Terminar lección →', reviewLesson: 'Repasar lección', nextLessonBtn: 'Siguiente lección →',
     showAnswer: 'Mostrar respuesta', knewIt: 'Lo sabía ✅', didntKnow: 'No lo sabía',
-    correct: '¡Correcto!', almost: 'Casi. Respuesta correcta:'
+    correct: '¡Correcto!', almost: 'Casi. Respuesta correcta:',
+    freeWriteLabel: 'Escribir yo mismo (sin banco de palabras)', writePlaceholder: 'Escribe la oración en español...'
   }
 };
 function uiLang() { return currentMode === 'en' ? 'en' : 'es'; }
@@ -655,10 +821,35 @@ function renderModes() {
         renderModes();
         applyModeClasses();
         applyChromeLabels(); // fix: button text now updates immediately with mode, without wiping current attempt
+        renderFreewriteToggle();
       });
       modesEl.appendChild(b);
     });
   } catch (e) { showError(e); }
+}
+
+const freewriteRowEl = document.getElementById('freewriteRow');
+function renderFreewriteToggle() {
+  try {
+    const t = T();
+    freewriteRowEl.innerHTML =
+      '<div class="freewrite-toggle' + (freeWriteMode ? ' on' : '') + '" id="freewriteToggle"><div class="knob"></div></div>' +
+      '<span>' + t.freeWriteLabel + '</span>';
+    document.getElementById('freewriteToggle').addEventListener('click', () => {
+      freeWriteMode = !freeWriteMode;
+      renderFreewriteToggle();
+      if (!inReview && !inGlossary && phase() === 'practice') render();
+    });
+  } catch (e) { showError(e); }
+}
+
+// Forgiving comparison for free-typed answers: ignores case, punctuation, and
+// extra whitespace, but still requires the actual words (and accents) to be right.
+function normalizeForCompare(s) {
+  return s.toLowerCase()
+    .replace(/[¿?¡!.,]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function seedReviewForTrack(trackKey) {
@@ -697,11 +888,11 @@ function renderTabs() {
       const t = document.createElement('div');
       const locked = idx > progress.unlockedUpTo;
       const done = progress.doneTracks.includes(key);
-      t.className = 'tab' + (!inReview && key === track ? ' active' : '') + (locked ? ' locked' : '') + (done ? ' done' : '');
+      t.className = 'tab' + (!inReview && !inGlossary && key === track ? ' active' : '') + (locked ? ' locked' : '') + (done ? ' done' : '');
       t.textContent = (locked ? '🔒 ' : '') + DATA[key].label;
       t.addEventListener('click', () => {
         if (locked) return;
-        inReview = false;
+        inReview = false; inGlossary = false;
         track = key; sceneIdx = 0; vocabIdx = 0;
         if (!progress.phase[track]) progress.phase[track] = 'learn';
         renderTabs();
@@ -716,7 +907,7 @@ function renderTabs() {
       rt.className = 'review-tab' + (inReview ? ' active' : '');
       rt.innerHTML = '🔁 Repaso' + (dueCount > 0 ? '<span class="badge">' + dueCount + '</span>' : '');
       rt.addEventListener('click', () => {
-        inReview = true;
+        inReview = true; inGlossary = false;
         reviewQueue = buildDueQueue();
         reviewPos = 0;
         renderTabs();
@@ -724,6 +915,19 @@ function renderTabs() {
       });
       tabsEl.appendChild(rt);
     }
+
+    // Glossary — every word/phrase reached so far, searchable, always available
+    // once you've unlocked at least one lesson.
+    const gt = document.createElement('div');
+    gt.className = 'review-tab' + (inGlossary ? ' active' : '');
+    gt.textContent = '📖 Glosario';
+    gt.addEventListener('click', () => {
+      inGlossary = true; inReview = false;
+      glossarySearch = '';
+      renderTabs();
+      render();
+    });
+    tabsEl.appendChild(gt);
   } catch (e) { showError(e); }
 }
 
@@ -740,9 +944,62 @@ function speak(text) {
 
 function phase() { return progress.phase[track] || 'learn'; }
 
+function buildGlossaryPool() {
+  const pool = [];
+  ORDER.forEach((key, idx) => {
+    if (idx > progress.unlockedUpTo) return; // don't spoil locked lessons
+    DATA[key].vocab.forEach(v => pool.push({ trackLabel: DATA[key].label, v }));
+  });
+  return pool;
+}
+
+function renderGlossary() {
+  const pool = buildGlossaryPool();
+  const q = glossarySearch.toLowerCase().trim();
+  const filtered = q
+    ? pool.filter(item =>
+        item.v.es.toLowerCase().includes(q) ||
+        item.v.en.toLowerCase().includes(q) ||
+        (item.v.example && item.v.example.toLowerCase().includes(q))
+      )
+    : pool;
+
+  threadRoot.innerHTML =
+    '<div class="scene-label">📖 Glosario — todo lo que has visto</div>' +
+    '<input type="text" id="glossarySearchInput" class="gloss-search" placeholder="Buscar una palabra..." value="' +
+      glossarySearch.replace(/"/g, '&quot;') + '">' +
+    '<div class="gloss-count">' + filtered.length + ' de ' + pool.length + '</div>' +
+    '<div class="gloss-list" id="glossList"></div>';
+
+  const listEl = document.getElementById('glossList');
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<div class="review-empty">No se encontró nada. Prueba otra palabra.</div>';
+  } else {
+    filtered.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'gloss-item';
+      row.innerHTML =
+        '<div class="gloss-source">' + item.trackLabel + '</div>' +
+        '<div class="gloss-es">' + item.v.es + '</div>' +
+        '<div class="gloss-en">' + item.v.en + '</div>' +
+        (item.v.example ? '<div class="gloss-ex">' + item.v.example + '</div>' : '');
+      listEl.appendChild(row);
+    });
+  }
+
+  const input = document.getElementById('glossarySearchInput');
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+  input.addEventListener('input', (e) => {
+    glossarySearch = e.target.value;
+    renderGlossary();
+  });
+}
+
 function render() {
   try {
     navRow.style.display = 'none';
+    if (inGlossary) { renderGlossary(); return; }
     if (inReview) { renderReview(); return; }
     const p = phase();
     if (p === 'learn') renderLearn();
@@ -845,6 +1102,11 @@ function renderLearn() {
 }
 
 function renderPractice() {
+  if (freeWriteMode) { renderPracticeWrite(); return; }
+  renderPracticeBank();
+}
+
+function renderPracticeBank() {
   navRow.style.display = 'flex';
   const s = DATA[track].scenes[sceneIdx];
   const t = T();
@@ -968,6 +1230,84 @@ function renderPractice() {
   prevBtn.textContent = t.prev;
 }
 
+// Free-typing mode: no word bank, no scaffolding — you write the sentence
+// yourself from nothing. This is real production, not recognition.
+function renderPracticeWrite() {
+  navRow.style.display = 'flex';
+  const s = DATA[track].scenes[sceneIdx];
+  const t = T();
+  checked = false;
+
+  threadRoot.innerHTML =
+    '<div class="scene-label">' + s.scene + '</div>' +
+    '<div class="bubble-them">' +
+      '<div>' + s.them + '</div>' +
+      '<div class="translation">' + s.themEn + '</div>' +
+      '<button class="speak" id="speakThemBtn" type="button" style="margin-top:8px;">' + t.listen + '</button>' +
+    '</div>' +
+    '<div class="prompt-en">' + s.promptEn + '</div>' +
+    '<div class="prompt-es">' + s.promptEs + '</div>' +
+    '<input type="text" id="writeInput" class="write-input" placeholder="' + t.writePlaceholder + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+    '<div class="actions" id="practiceActions">' +
+      '<button class="primary" id="checkBtn" type="button">' + t.check + '</button>' +
+    '</div>' +
+    '<div class="feedback" id="feedback"></div>';
+
+  applyModeClasses();
+
+  const input = document.getElementById('writeInput');
+  input.focus();
+
+  document.getElementById('speakThemBtn').addEventListener('click', () => speak(s.them));
+
+  function doCheck() {
+    try {
+      if (checked) return;
+      const userText = input.value;
+      const correctText = s.answer.join(' ');
+      const correct = normalizeForCompare(userText) === normalizeForCompare(correctText);
+      const fb = document.getElementById('feedback');
+      const t2 = T();
+      fb.classList.add('show');
+      if (correct) {
+        checked = true;
+        fb.classList.add('good'); fb.classList.remove('bad');
+        progress.xp += 15; saveProgress(); renderStats(); // free-write pays more XP — it's the harder skill
+        fb.innerHTML = '<strong>' + t2.correct + '</strong> "' + correctText + '"<div class="note">' + s.note + '</div><div class="xp">+15 XP</div>';
+        speak(correctText);
+        document.getElementById('checkBtn').disabled = true;
+        input.disabled = true;
+      } else {
+        fb.classList.add('bad'); fb.classList.remove('good');
+        fb.innerHTML = '<strong>' + t2.almost + '</strong> "' + correctText + '"<div class="note">' + s.note + '</div>';
+        const actions = document.getElementById('practiceActions');
+        if (!document.getElementById('tryAgainBtn')) {
+          const retryBtn = document.createElement('button');
+          retryBtn.className = 'ghost';
+          retryBtn.id = 'tryAgainBtn';
+          retryBtn.type = 'button';
+          retryBtn.textContent = t2.tryAgain;
+          retryBtn.addEventListener('click', () => {
+            input.value = '';
+            input.focus();
+            fb.classList.remove('show');
+            retryBtn.remove();
+          });
+          actions.appendChild(retryBtn);
+        }
+      }
+    } catch (e) { showError(e); }
+  }
+
+  document.getElementById('checkBtn').addEventListener('click', doCheck);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') doCheck(); });
+
+  prevBtn.disabled = sceneIdx === 0;
+  nextBtn.disabled = false;
+  nextBtn.textContent = sceneIdx === DATA[track].scenes.length - 1 ? t.finishLesson : t.next;
+  prevBtn.textContent = t.prev;
+}
+
 function renderComplete() {
   navRow.style.display = 'none';
   const hasNext = ORDER.indexOf(track) < ORDER.length - 1;
@@ -1014,6 +1354,7 @@ nextBtn.addEventListener('click', () => {
 
 try {
   renderModes();
+  renderFreewriteToggle();
   applyModeClasses();
   renderTabs();
   loadProgress().then(() => {
