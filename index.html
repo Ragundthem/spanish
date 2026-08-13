@@ -77,6 +77,11 @@
   .gloss-en { font-size: 13.5px; color: #4b5a55; }
   .gloss-ex { font-size: 12.5px; color: var(--papaya); margin-top: 3px; }
 
+  .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .word-cell { background: #FBF8F1; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+  .word-es { display: block; font-weight: 700; color: var(--teal); font-size: 13.5px; }
+  .word-en { display: block; font-size: 11.5px; color: #6b7873; }
+
   .freewrite-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 13px; color: #4b5a55; }
   .freewrite-toggle {
     width: 38px; height: 22px; border-radius: 999px; background: var(--line);
@@ -158,6 +163,7 @@
     <div class="stat"><div class="num" id="statXp">0</div><div class="lbl">XP</div></div>
     <div class="stat streak"><div class="num" id="statStreak">0</div><div class="lbl">🔥 Racha</div></div>
   </div>
+  <button class="ghost" id="saveBtn" type="button" style="width:100%; margin-bottom:10px;">💾 Save now</button>
 
   <div class="modes" id="modes"></div>
   <div class="freewrite-row" id="freewriteRow"></div>
@@ -614,6 +620,130 @@ const DATA = {
 };
 
 
+const WORD_GLOSSARY = {
+  "a": "to / at", "adiós": "goodbye", "adónde": "to where", "agua": "water", "ahora": "now",
+  "al": "to the (a + el)", "alergia": "allergy", "algo": "something", "alguien": "someone",
+  "alguna": "some / any", "algún": "some", "alérgico": "allergic", "ambulancia": "ambulance",
+  "amigos": "friends", "anoche": "last night", "antes": "before", "aquí": "here", "ayer": "yesterday",
+  "ayuda": "help", "años": "years", "baloncesto": "basketball", "banco": "bank",
+  "baratas": "cheap (fem. pl.)", "barato": "cheap", "bastante": "pretty / quite", "bien": "well",
+  "bienvenido": "welcome", "bueno": "good", "buenos": "good (as in buenos días)", "cabeza": "head",
+  "café": "coffee", "calor": "heat", "caminar": "to walk", "camine": "walk (formal command)",
+  "camisa": "shirt", "cansado": "tired", "caro": "expensive", "casa": "house", "cayó": "fell",
+  "cerca": "near", "chaqueta": "jacket", "cien": "one hundred", "cinco": "five", "clase": "class",
+  "colombia": "Colombia", "comer": "to eat", "comida": "food", "comiste": "you ate",
+  "como": "like / as", "comí": "I ate", "con": "with", "conmigo": "with me", "contento": "happy",
+  "cosas": "things", "cuadras": "blocks", "cuando": "when (statement)", "cuarto": "quarter",
+  "cuenta": "the check / bill", "cuesta": "it costs", "cuál": "which", "cuándo": "when (question)",
+  "cuántas": "how many (fem.)", "cuánto": "how much", "cuántos": "how many", "cuéntame": "tell me",
+  "cómo": "how", "dar": "to give", "de": "of / from", "decirte": "to tell you",
+  "dedicas": "you do (for work) — ¿a qué te dedicas?", "delicioso": "delicious",
+  "demasiado": "too much", "deporte": "sport", "deportes": "sports", "derecha": "right",
+  "derecho": "straight", "descansar": "to rest", "desde": "since / from", "desea": "you wish/want",
+  "después": "after", "di": "I gave / say (command)", "diez": "ten", "difícil": "difficult",
+  "diste": "you gave", "divertido": "fun", "doble": "turn (command)", "domingo": "Sunday",
+  "dormir": "to sleep", "dos": "two", "doy": "I give", "ducho": "I shower", "duele": "it hurts",
+  "duermes": "you sleep", "duermo": "I sleep", "día": "day", "días": "days", "dólares": "dollars",
+  "dónde": "where", "educación": "education", "efectivo": "cash", "ejercicio": "exercise",
+  "el": "the (masc.)", "ella": "she", "emergencia": "emergency", "en": "in / on",
+  "encanta": "loves — me encanta = I love", "entiendo": "I understand", "era": "I/he/she was",
+  "eras": "you were", "eres": "you are", "es": "is", "escuchar": "to listen", "escuela": "school",
+  "ese": "that", "eso": "that (thing)", "español": "Spanish", "especial": "special",
+  "esquina": "corner", "esta": "this (fem.)", "estación": "station", "estados": "states",
+  "estar": "to be", "este": "this (masc.)", "estoy": "I am", "estresado": "stressed",
+  "estudias": "you study", "estudio": "I study", "está": "is (estar)", "estás": "you are",
+  "examen": "exam", "excursión": "hike / excursion", "familia": "family", "farmacia": "pharmacy",
+  "favor": "favor — por favor = please", "favorito": "favorite", "feliz": "happy",
+  "fiebre": "fever", "fin": "end", "fines": "ends — fines de semana = weekends",
+  "frecuencia": "frequency", "frío": "cold", "fue": "was / went", "fui": "I was / went",
+  "fuiste": "you were / went", "futuro": "future", "fútbol": "soccer",
+  "ganas": "desire — tengo ganas = I feel like", "gracias": "thank you", "grande": "big",
+  "grave": "serious", "gusta": "is pleasing — me gusta = I like", "gustan": "are pleasing (plural)",
+  "gustaría": "would like", "gusto": "pleasure — mucho gusto = nice to meet you",
+  "hablar": "to speak", "hablas": "you speak", "hace": "it does / makes (weather)",
+  "hacer": "to do / make", "haces": "you do", "hacías": "you used to do", "hago": "I do",
+  "hambre": "hunger", "harás": "you will do", "haré": "I will do", "hasta": "until",
+  "hermana": "sister", "hermano": "brother", "hermanos": "siblings / brothers",
+  "hiciste": "you did", "hola": "hi", "hora": "hour / time", "hoy": "today",
+  "iba": "I/he/she used to go", "ibas": "you used to go", "igualmente": "likewise",
+  "importante": "important", "inglés": "English", "ir": "to go", "izquierda": "left",
+  "juego": "I play", "jugaba": "I/he/she used to play", "jugabas": "you used to play",
+  "jugar": "to play", "jugué": "I played", "la": "the (fem.)", "las": "the (fem. pl.)",
+  "le": "to him / her", "leer": "to read", "lejos": "far", "les": "to them",
+  "levantas": "you get up", "levanto": "I get up", "libro": "book",
+  "llamas": "you call — ¿cómo te llamas? = what's your name", "llame": "call (command)",
+  "llamo": "I call", "llaves": "keys", "llegar": "to arrive", "llego": "I arrive",
+  "llevas": "you carry / have been", "llevo": "I carry / have been", "llover": "to rain",
+  "lloviendo": "raining", "lo": "it (masc.)", "los": "the / them (masc. pl.)", "lugar": "place",
+  "madre": "mother", "mal": "bad", "mareado": "dizzy", "mariscos": "shellfish",
+  "mayor": "older", "mayores": "older (pl.)", "mañana": "tomorrow / morning", "me": "me / myself",
+  "media": "half", "menor": "younger", "menores": "younger (pl.)", "menos": "less / till",
+  "meses": "months", "mi": "my", "mil": "one thousand", "mis": "my (pl.)",
+  "molestarte": "to bother you", "molestas": "you bother", "mucha": "much (fem.)",
+  "mucho": "much / a lot", "mudarme": "to move (myself)", "muy": "very", "más": "more",
+  "médico": "doctor", "méxico": "Mexico", "música": "music", "nada": "nothing",
+  "necesita": "you/he/she need(s)", "necesitas": "you need", "necesito": "I need",
+  "nevando": "snowing", "niño": "child", "no": "no", "noche": "night", "nos": "us / ourselves",
+  "nublado": "cloudy", "nueve": "nine", "nuevo": "new", "nunca": "never", "número": "number",
+  "o": "or", "ochenta": "eighty", "ocho": "eight", "ocupado": "busy", "once": "eleven",
+  "ordenar": "to order", "padre": "father", "padres": "parents", "pagar": "to pay", "para": "for",
+  "pasa": "happens — ¿qué le pasa? = what's wrong", "película": "movie", "pequeña": "small",
+  "perdido": "lost", "perdón": "sorry", "pero": "but", "picante": "spicy", "pizza": "pizza",
+  "planes": "plans", "playa": "beach", "poco": "little", "pollo": "chicken",
+  "por": "for / by — por favor = please", "practicas": "you practice", "prefieres": "you prefer",
+  "preocupada": "worried (fem.)", "preocupado": "worried", "primer": "first",
+  "problema": "problem", "problemas": "problems", "pronto": "soon", "próxima": "next",
+  "puede": "can (usted/he/she)", "puedes": "you can", "punto": "point / sharp",
+  "que": "that (conjunction)", "quieres": "you want", "quiero": "I want",
+  "quisiera": "I would like", "quién": "who", "quiénes": "who (pl.)", "qué": "what",
+  "rebaja": "sale / discount", "recomienda": "you recommend", "regalo": "gift",
+  "relajarte": "to relax (yourself)", "repetir": "to repeat", "reunión": "meeting",
+  "rutina": "routine", "rápido": "fast", "se": "himself / herself (reflexive)", "sed": "thirst",
+  "semana": "week", "serás": "you will be", "seré": "I will be", "siempre": "always",
+  "sientes": "you feel", "siento": "I feel", "siete": "seven", "sobre": "about", "sol": "sun",
+  "sola": "alone (fem.)", "solo": "alone / only", "somos": "we are", "son": "they/you are",
+  "soy": "I am", "sábado": "Saturday", "sí": "yes", "tal": "such — ¿qué tal? = how's it going",
+  "tarde": "afternoon / late", "tarjeta": "card", "te": "you / yourself", "teléfono": "phone",
+  "temprano": "early", "tendrás": "you will have", "tendré": "I will have", "tengo": "I have",
+  "tercer": "third", "ti": "you (after a preposition)", "tiempo": "time / weather",
+  "tienda": "store", "tiene": "has", "tienes": "you have", "toda": "all / whole (fem.)",
+  "todavía": "still / yet", "todo": "everything", "todos": "everyone / every",
+  "tomar": "to drink / take", "trabajaré": "I will work", "trabajo": "work / I work",
+  "trabajé": "I worked", "tranquila": "calm", "treinta": "thirty", "tren": "train",
+  "tres": "three", "triste": "sad", "tu": "your", "tus": "your (pl.)", "tuve": "I had",
+  "tuviste": "you had", "té": "tea", "tú": "you", "un": "a / one (masc.)",
+  "una": "a / one (fem.)", "unida": "close-knit (fem.)", "unidos": "united / close-knit",
+  "usted": "you (formal)", "ustedes": "you all", "va": "goes / is going",
+  "vamos": "we go / let's go", "varios": "several", "vas": "you go", "veces": "times",
+  "veinte": "twenty", "veinticinco": "twenty-five", "veo": "I see", "verdad": "true / right",
+  "ves": "you see", "vestido": "dress", "vete": "go away (command)", "vez": "time / occurrence",
+  "viajar": "to travel", "viaje": "trip", "vida": "life", "viento": "wind", "viven": "they live",
+  "vivirás": "you will live", "viviré": "I will live", "vivo": "I live", "viví": "I lived",
+  "vivía": "I/he/she used to live", "vivías": "you used to live", "voy": "I go",
+  "vámonos": "let's go", "y": "and", "él": "he"
+};
+
+function tokenizeSp(str) {
+  return str.split(/\s+/).map(w => w.replace(/[¿?¡!.,:;"'—]/g, '')).filter(w => w.length && w !== '...');
+}
+
+// Every distinct word used anywhere in this lesson's dialogue lines and word
+// banks — not just the curated phrase list — with a translation for each.
+function buildFullWordList(trackKey) {
+  const seen = new Map(); // lowercase -> display form (first occurrence casing)
+  DATA[trackKey].scenes.forEach(s => {
+    tokenizeSp(s.them).forEach(w => { const k = w.toLowerCase(); if (!seen.has(k)) seen.set(k, w); });
+    s.bank.forEach(bw => tokenizeSp(bw).forEach(w => { const k = w.toLowerCase(); if (!seen.has(k)) seen.set(k, w); }));
+  });
+  const words = [...seen.entries()].map(([lower, display]) => ({
+    es: display,
+    en: WORD_GLOSSARY[lower] || '—'
+  }));
+  words.sort((a, b) => a.es.localeCompare(b.es, 'es'));
+  return words;
+}
+
+
 let currentMode = 'en';
 let track = ORDER[0];
 let sceneIdx = 0;
@@ -654,7 +784,8 @@ const UI_STRINGS = {
     finishLesson: 'Finish lesson →', reviewLesson: 'Review lesson', nextLessonBtn: 'Next lesson →',
     showAnswer: 'Show answer', knewIt: 'I knew it ✅', didntKnow: "I didn't know it",
     correct: 'Correct!', almost: 'Almost. Correct answer:',
-    freeWriteLabel: 'Type it myself (no word bank)', writePlaceholder: 'Type the sentence in Spanish...'
+    freeWriteLabel: 'Type it myself (no word bank)', writePlaceholder: 'Type the sentence in Spanish...',
+    saveNow: '💾 Save now', saved: 'Saved', saveFailed: 'Save failed', startPractice2: 'Start practice →'
   },
   es: {
     listen: '🔊 Escuchar', check: 'Revisar', clear: 'Borrar', tryAgain: '🔄 Intentar de nuevo',
@@ -662,7 +793,8 @@ const UI_STRINGS = {
     finishLesson: 'Terminar lección →', reviewLesson: 'Repasar lección', nextLessonBtn: 'Siguiente lección →',
     showAnswer: 'Mostrar respuesta', knewIt: 'Lo sabía ✅', didntKnow: 'No lo sabía',
     correct: '¡Correcto!', almost: 'Casi. Respuesta correcta:',
-    freeWriteLabel: 'Escribir yo mismo (sin banco de palabras)', writePlaceholder: 'Escribe la oración en español...'
+    freeWriteLabel: 'Escribir yo mismo (sin banco de palabras)', writePlaceholder: 'Escribe la oración en español...',
+    saveNow: '💾 Guardar ahora', saved: 'Guardado', saveFailed: 'Error al guardar', startPractice2: 'Empezar práctica →'
   }
 };
 function uiLang() { return currentMode === 'en' ? 'en' : 'es'; }
@@ -673,6 +805,7 @@ function T() { return UI_STRINGS[uiLang()]; }
 function applyChromeLabels() {
   const t = T();
   const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setText('saveBtn', t.saveNow);
   if (inReview) {
     setText('reviewSpeak', t.listen);
     setText('revealBtn', t.showAnswer);
@@ -682,10 +815,7 @@ function applyChromeLabels() {
   }
   const p = phase();
   if (p === 'learn') {
-    setText('vocabSpeak', t.listen);
-    const last = vocabIdx === DATA[track].vocab.length - 1;
-    setText('vocabNext', last ? t.startPractice : t.next);
-    setText('vocabPrev', t.prev);
+    setText('startPracticeBtn', t.startPractice);
   } else if (p === 'practice') {
     setText('speakThemBtn', t.listen);
     setText('checkBtn', t.check);
@@ -743,23 +873,54 @@ function waitForStorage(maxWaitMs) {
   });
 }
 
+const STORAGE_KEY = 'charlemos-progress-v5';
+const STORAGE_KEY_LEGACY = 'charlemos-progress-v4';
+
+// Fix: the special window.storage API only exists when this file is viewed
+// inside Claude.ai's own interface — a standalone deploy (e.g. GitHub Pages)
+// never gets it, so progress was silently never saving there. This falls
+// back to the browser's own localStorage, which works on any normal website.
+async function storageGet(key) {
+  if (window.storage) {
+    try {
+      const res = await window.storage.get(key, false);
+      if (res) return res;
+    } catch (e) { /* fall through to localStorage */ }
+  }
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? { key, value: raw } : null;
+  } catch (e) { return null; }
+}
+
+async function storageSet(key, value) {
+  if (window.storage) {
+    try {
+      const res = await window.storage.set(key, value, false);
+      if (res) return res;
+    } catch (e) { /* fall through to localStorage */ }
+  }
+  try {
+    localStorage.setItem(key, value);
+    return { key, value };
+  } catch (e) { return null; }
+}
+
 async function loadProgress() {
   try {
-    const ready = await waitForStorage(1500);
-    if (ready && window.storage) {
-      const res = await window.storage.get('charlemos-progress-v5', false);
-      if (res && res.value) {
-        const loaded = JSON.parse(res.value);
+    await waitForStorage(350); // short — most deploys (GitHub Pages) never have window.storage at all
+    const res = await storageGet(STORAGE_KEY);
+    if (res && res.value) {
+      const loaded = JSON.parse(res.value);
+      progress = Object.assign(progress, loaded);
+      if (!progress.reviewState) progress.reviewState = {};
+    } else {
+      // migrate from an older save key if present, so a bug fix doesn't wipe real progress
+      const legacy = await storageGet(STORAGE_KEY_LEGACY);
+      if (legacy && legacy.value) {
+        const loaded = JSON.parse(legacy.value);
         progress = Object.assign(progress, loaded);
         if (!progress.reviewState) progress.reviewState = {};
-      } else {
-        // migrate from older save key if present, so a bug fix doesn't wipe real progress
-        const legacy = await window.storage.get('charlemos-progress-v4', false).catch(() => null);
-        if (legacy && legacy.value) {
-          const loaded = JSON.parse(legacy.value);
-          progress = Object.assign(progress, loaded);
-          if (!progress.reviewState) progress.reviewState = {};
-        }
       }
     }
   } catch (e) { /* first run or storage unavailable */ }
@@ -772,20 +933,24 @@ async function loadProgress() {
 // hiccup (e.g. right when a tab is backgrounded). Retry a couple of times.
 async function saveProgress(retries) {
   if (retries === undefined) retries = 2;
-  try {
-    if (window.storage) {
-      const res = await window.storage.set('charlemos-progress-v5', JSON.stringify(progress), false);
-      if (!res && retries > 0) {
-        await new Promise(r => setTimeout(r, 200));
-        return saveProgress(retries - 1);
-      }
-    }
-  } catch (e) {
-    if (retries > 0) {
-      await new Promise(r => setTimeout(r, 200));
-      return saveProgress(retries - 1);
-    }
-    showError(e);
+  const res = await storageSet(STORAGE_KEY, JSON.stringify(progress));
+  if (!res && retries > 0) {
+    await new Promise(r => setTimeout(r, 200));
+    return saveProgress(retries - 1);
+  }
+  return res;
+}
+
+// Manual save button — explicit, visible confirmation instead of hoping
+// auto-save happened silently.
+async function manualSave() {
+  const btn = document.getElementById('saveBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '...'; }
+  const res = await saveProgress();
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = res ? '✓ ' + T().saved : '⚠ ' + T().saveFailed;
+    setTimeout(() => { if (document.getElementById('saveBtn')) btn.textContent = T().saveNow; }, 2000);
   }
 }
 
@@ -793,6 +958,7 @@ async function saveProgress(retries) {
 // mid-session can't lose progress that hadn't been written yet.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveProgress();
+
 });
 window.addEventListener('pagehide', () => saveProgress());
 
@@ -1070,33 +1236,49 @@ function gradeReview(item, knewIt) {
 }
 
 // Fix: no way to go back over a vocab card during the "learn" phase — added prev button.
+// Shows every word/phrase for this lesson at once (not one card at a time) —
+// so nothing in the practice scenes is a surprise you were never shown.
 function renderLearn() {
   navRow.style.display = 'none';
-  const v = DATA[track].vocab[vocabIdx];
   const t = T();
+  const vocab = DATA[track].vocab;
+  const allWords = buildFullWordList(track);
   threadRoot.innerHTML =
     '<div class="scene-label">Aprende — ' + DATA[track].label + '</div>' +
-    '<div class="vocab-card">' +
-      '<div class="vocab-es">' + v.es + '</div>' +
-      '<div class="vocab-en">' + v.en + '</div>' +
-      (v.example ? '<div class="vocab-tip" style="color:#14514F;font-style:normal;margin-bottom:6px;">' + v.example + '</div>' : '') +
-      (v.tip ? '<div class="vocab-tip">' + v.tip + '</div>' : '') +
-      '<div style="margin-top:14px;"><button class="speak" id="vocabSpeak" type="button">' + t.listen + '</button></div>' +
-      '<div class="vocab-dots">' + DATA[track].vocab.map((_, i) => '<div class="vdot' + (i===vocabIdx?' on':'') + '"></div>').join('') + '</div>' +
-    '</div>' +
-    '<div class="actions" style="justify-content:center;">' +
-      '<button class="ghost" id="vocabPrev" type="button"' + (vocabIdx === 0 ? ' disabled' : '') + '>' + t.prev + '</button>' +
-      '<button class="primary" id="vocabNext" type="button">' + (vocabIdx === DATA[track].vocab.length - 1 ? t.startPractice : t.next) + '</button>' +
+    '<div class="gloss-count">' + vocab.length + ' frases clave — revísalas todas antes de practicar</div>' +
+    '<div class="gloss-list" id="learnList"></div>' +
+    '<div class="scene-label" style="margin-top:22px;">📝 Cada palabra usada en esta lección (' + allWords.length + ')</div>' +
+    '<div class="gloss-count">Esto incluye TODO — hasta las palabras pequeñas que aparecen en las oraciones de práctica.</div>' +
+    '<div class="word-grid" id="allWordsList"></div>' +
+    '<div class="actions" style="justify-content:center; margin-top:16px;">' +
+      '<button class="primary" id="startPracticeBtn" type="button">' + t.startPractice + '</button>' +
     '</div>';
 
-  document.getElementById('vocabSpeak').addEventListener('click', () => speak(v.es));
-  document.getElementById('vocabPrev').addEventListener('click', () => {
-    if (vocabIdx > 0) { vocabIdx--; renderLearn(); }
+  const listEl = document.getElementById('learnList');
+  vocab.forEach(v => {
+    const row = document.createElement('div');
+    row.className = 'gloss-item';
+    row.innerHTML =
+      '<div class="gloss-es">' + v.es + '</div>' +
+      '<div class="gloss-en">' + v.en + '</div>' +
+      (v.example ? '<div class="gloss-ex">' + v.example + '</div>' : '') +
+      (v.tip ? '<div class="gloss-ex" style="color:#6b7873;font-style:italic;">' + v.tip + '</div>' : '') +
+      '<button class="speak" type="button" style="margin-top:6px;">' + t.listen + '</button>';
+    row.querySelector('.speak').addEventListener('click', () => speak(v.es));
+    listEl.appendChild(row);
   });
-  document.getElementById('vocabNext').addEventListener('click', () => {
+
+  const wordGridEl = document.getElementById('allWordsList');
+  allWords.forEach(w => {
+    const cell = document.createElement('div');
+    cell.className = 'word-cell';
+    cell.innerHTML = '<span class="word-es">' + w.es + '</span><span class="word-en">' + w.en + '</span>';
+    wordGridEl.appendChild(cell);
+  });
+
+  document.getElementById('startPracticeBtn').addEventListener('click', () => {
     try {
-      if (vocabIdx < DATA[track].vocab.length - 1) { vocabIdx++; renderLearn(); }
-      else { progress.phase[track] = 'practice'; saveProgress(); sceneIdx = 0; render(); }
+      progress.phase[track] = 'practice'; saveProgress(); sceneIdx = 0; render();
     } catch (e) { showError(e); }
   });
 }
@@ -1357,6 +1539,8 @@ try {
   renderFreewriteToggle();
   applyModeClasses();
   renderTabs();
+  document.getElementById('saveBtn').addEventListener('click', manualSave);
+  document.getElementById('saveBtn').textContent = T().saveNow;
   loadProgress().then(() => {
     if (!progress.phase[track]) progress.phase[track] = 'learn';
     renderTabs();
