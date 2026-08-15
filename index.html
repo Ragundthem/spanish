@@ -82,6 +82,23 @@
   .word-es { display: block; font-weight: 700; color: var(--teal); font-size: 13.5px; }
   .word-en { display: block; font-size: 11.5px; color: #6b7873; }
 
+  .auth-gate {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+    padding: 30px 24px; max-width: 400px; margin: 40px auto; text-align: center;
+  }
+  .auth-gate h2 { font-family: var(--font-display); color: var(--teal); margin: 0 0 6px; }
+  .auth-gate p { color: #4b5a55; font-size: 14px; margin: 0 0 18px; }
+  .auth-input {
+    width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);
+    font-size: 15px; margin-bottom: 10px; box-sizing: border-box; font-family: var(--font-body);
+  }
+  .auth-error { color: var(--papaya); font-size: 13px; margin-top: 8px; min-height: 16px; }
+  .auth-switch { margin-top: 14px; font-size: 13px; color: var(--teal); cursor: pointer; text-decoration: underline; }
+  .auth-guest { margin-top: 18px; font-size: 12.5px; color: #8b9490; cursor: pointer; text-decoration: underline; }
+
+  .account-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #6b7873; margin-bottom: 8px; }
+  .account-row .signout { color: var(--papaya); cursor: pointer; text-decoration: underline; }
+
   .freewrite-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 13px; color: #4b5a55; }
   .freewrite-toggle {
     width: 38px; height: 22px; border-radius: 999px; background: var(--line);
@@ -149,6 +166,72 @@
 </style>
 </head>
 <body>
+
+<!--
+  ACCOUNTS SETUP (optional — the app works fine without this, saving only to
+  this browser). To turn on real accounts so multiple people can each have
+  their own login and synced progress:
+
+  1. Go to https://console.firebase.google.com → Add project (free).
+  2. In your new project: Build → Authentication → Get started → enable
+     "Email/Password" as a sign-in method.
+  3. Build → Firestore Database → Create database (start in test mode is fine
+     to begin with).
+  4. Project settings (gear icon) → General → scroll to "Your apps" → click
+     the web icon (</>) → register an app → copy the firebaseConfig object
+     it gives you → paste it below, replacing the placeholder.
+  5. Before going live for real, tighten your Firestore rules to:
+       match /progress/{uid} {
+         allow read, write: if request.auth != null && request.auth.uid == uid;
+       }
+     so people can only ever read/write their own saved progress.
+-->
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js';
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    onAuthStateChanged, signOut
+  } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js';
+  import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js';
+
+  // ====== PASTE YOUR FIREBASE CONFIG HERE (see instructions above) ======
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+  // ========================================================================
+
+  window.__firebaseConfigured = firebaseConfig.apiKey !== "YOUR_API_KEY";
+
+  if (window.__firebaseConfigured) {
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      window.fbSignUp = (email, pw) => createUserWithEmailAndPassword(auth, email, pw);
+      window.fbSignIn = (email, pw) => signInWithEmailAndPassword(auth, email, pw);
+      window.fbSignOut = () => signOut(auth);
+      window.fbOnAuthChange = (cb) => onAuthStateChanged(auth, cb);
+      window.fbSaveProgress = async (uid, dataStr) => {
+        await setDoc(doc(db, 'progress', uid), { data: dataStr, updatedAt: Date.now() });
+      };
+      window.fbLoadProgress = async (uid) => {
+        const snap = await getDoc(doc(db, 'progress', uid));
+        return snap.exists() ? snap.data().data : null;
+      };
+    } catch (e) {
+      window.__firebaseConfigured = false;
+      console.error('Firebase failed to initialize:', e);
+    }
+  }
+  window.__firebaseBridgeReady = true;
+</script>
+
 <div class="wrap">
   <header>
     <div class="eyebrow">Aprende español</div>
@@ -158,28 +241,35 @@
 
   <div class="errbox" id="errbox"></div>
 
-  <div class="statbar">
-    <div class="stat level"><div class="num" id="statLevel">1</div><div class="lbl">Nivel</div></div>
-    <div class="stat"><div class="num" id="statXp">0</div><div class="lbl">XP</div></div>
-    <div class="stat streak"><div class="num" id="statStreak">0</div><div class="lbl">🔥 Racha</div></div>
+  <div id="authGate" class="auth-gate" style="display:none;"></div>
+
+  <div id="appMain" style="display:none;">
+    <div class="account-row" id="accountRow"></div>
+
+    <div class="statbar">
+      <div class="stat level"><div class="num" id="statLevel">1</div><div class="lbl">Nivel</div></div>
+      <div class="stat"><div class="num" id="statXp">0</div><div class="lbl">XP</div></div>
+      <div class="stat streak"><div class="num" id="statStreak">0</div><div class="lbl">🔥 Racha</div></div>
+    </div>
+    <button class="ghost" id="saveBtn" type="button" style="width:100%; margin-bottom:10px;">💾 Save now</button>
+
+    <div class="modes" id="modes"></div>
+    <div class="freewrite-row" id="freewriteRow"></div>
+    <div class="tabs" id="tabs"></div>
+
+    <div class="thread" id="threadRoot"></div>
+
+    <div class="nav" id="navRow">
+      <button id="prevBtn" type="button">&larr; Anterior</button>
+      <button id="nextBtn" type="button">Siguiente &rarr;</button>
+    </div>
+
+    <footer id="footerNote">Tu progreso se guarda automáticamente en tu cuenta.</footer>
   </div>
-  <button class="ghost" id="saveBtn" type="button" style="width:100%; margin-bottom:10px;">💾 Save now</button>
-
-  <div class="modes" id="modes"></div>
-  <div class="freewrite-row" id="freewriteRow"></div>
-  <div class="tabs" id="tabs"></div>
-
-  <div class="thread" id="threadRoot"></div>
-
-  <div class="nav" id="navRow">
-    <button id="prevBtn" type="button">&larr; Anterior</button>
-    <button id="nextBtn" type="button">Siguiente &rarr;</button>
-  </div>
-
-  <footer>Tu progreso se guarda automáticamente en tu cuenta.</footer>
 </div>
 
 <script>
+
 'use strict';
 
 function showError(err) {
@@ -752,6 +842,11 @@ let placed = [];       // array of {word, bankPos}
 let chipElements = []; // DOM refs for current practice bank, indexed by bankPos
 let checked = false;
 let inReview = false;
+let inFlashcards = false;
+let inFlashcardPicker = false;
+let flashcardTrack = null;
+let flashcardDeck = [];
+let flashcardPos = 0;
 let inGlossary = false;
 let freeWriteMode = false;
 let glossarySearch = '';
@@ -785,7 +880,8 @@ const UI_STRINGS = {
     showAnswer: 'Show answer', knewIt: 'I knew it ✅', didntKnow: "I didn't know it",
     correct: 'Correct!', almost: 'Almost. Correct answer:',
     freeWriteLabel: 'Type it myself (no word bank)', writePlaceholder: 'Type the sentence in Spanish...',
-    saveNow: '💾 Save now', saved: 'Saved', saveFailed: 'Save failed', startPractice2: 'Start practice →'
+    saveNow: '💾 Save now', saved: 'Saved', saveFailed: 'Save failed', startPractice2: 'Start practice →',
+    flashcards: '🃏 Flashcards for this lesson', finishFlashcards: '✓ Finish and go back', shuffle: '🔀 Shuffle'
   },
   es: {
     listen: '🔊 Escuchar', check: 'Revisar', clear: 'Borrar', tryAgain: '🔄 Intentar de nuevo',
@@ -794,7 +890,8 @@ const UI_STRINGS = {
     showAnswer: 'Mostrar respuesta', knewIt: 'Lo sabía ✅', didntKnow: 'No lo sabía',
     correct: '¡Correcto!', almost: 'Casi. Respuesta correcta:',
     freeWriteLabel: 'Escribir yo mismo (sin banco de palabras)', writePlaceholder: 'Escribe la oración en español...',
-    saveNow: '💾 Guardar ahora', saved: 'Guardado', saveFailed: 'Error al guardar', startPractice2: 'Empezar práctica →'
+    saveNow: '💾 Guardar ahora', saved: 'Guardado', saveFailed: 'Error al guardar', startPractice2: 'Empezar práctica →',
+    flashcards: '🃏 Tarjetas de esta lección', finishFlashcards: '✓ Terminar y volver', shuffle: '🔀 Mezclar'
   }
 };
 function uiLang() { return currentMode === 'en' ? 'en' : 'es'; }
@@ -813,10 +910,21 @@ function applyChromeLabels() {
     setText('gradeNo', t.didntKnow);
     return;
   }
+  if (inFlashcards) {
+    setText('fcSpeak', t.listen);
+    setText('fcFlipBtn', t.showAnswer);
+    setText('fcPrev', t.prev);
+    setText('fcShuffle', t.shuffle);
+    setText('fcNext', t.next);
+    setText('fcDoneBtn', t.finishFlashcards);
+    return;
+  }
   const p = phase();
   if (p === 'learn') {
+    setText('flashcardsBtn', t.flashcards);
     setText('startPracticeBtn', t.startPractice);
   } else if (p === 'practice') {
+    setText('flashcardsMiniBtn', t.flashcards);
     setText('speakThemBtn', t.listen);
     setText('checkBtn', t.check);
     setText('clearBtn', t.clear);
@@ -825,6 +933,7 @@ function applyChromeLabels() {
     nextBtn.textContent = last ? t.finishLesson : t.next;
     prevBtn.textContent = t.prev;
   } else if (p === 'done') {
+    setText('flashcardsBtn', t.flashcards);
     setText('reviewBtn', t.reviewLesson);
     setText('nextLessonBtn', t.nextLessonBtn);
   }
@@ -875,35 +984,63 @@ function waitForStorage(maxWaitMs) {
 
 const STORAGE_KEY = 'charlemos-progress-v5';
 const STORAGE_KEY_LEGACY = 'charlemos-progress-v4';
+let currentUid = null; // set once a Firebase account is signed in
 
 // Fix: the special window.storage API only exists when this file is viewed
 // inside Claude.ai's own interface — a standalone deploy (e.g. GitHub Pages)
 // never gets it, so progress was silently never saving there. This falls
 // back to the browser's own localStorage, which works on any normal website.
+// If a real account is signed in (Firebase configured), that's the source
+// of truth — localStorage/window.storage become just a fast local cache.
+// Bug found in testing: the local cache key was shared across ALL accounts on
+// the same device, so a brand-new account's first load could pick up the
+// PREVIOUS account's cached data before Firestore confirmed there was nothing
+// there yet. Fix: scope the local cache key to the signed-in account.
+function localCacheKey(key) {
+  return currentUid ? key + ':uid:' + currentUid : key;
+}
+
 async function storageGet(key) {
+  if (currentUid && window.fbLoadProgress) {
+    try {
+      const val = await window.fbLoadProgress(currentUid);
+      if (val) return { key, value: val };
+      // Firestore confirmed either "no doc yet" or genuinely empty — for a
+      // signed-in account, that's authoritative. Do NOT fall through to a
+      // local cache that might belong to a previously signed-in account.
+      return null;
+    } catch (e) { /* Firestore unreachable — fall through to this account's local cache below */ }
+  }
+  const cacheKey = localCacheKey(key);
   if (window.storage) {
     try {
-      const res = await window.storage.get(key, false);
+      const res = await window.storage.get(cacheKey, false);
       if (res) return res;
     } catch (e) { /* fall through to localStorage */ }
   }
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(cacheKey);
     return raw ? { key, value: raw } : null;
   } catch (e) { return null; }
 }
 
 async function storageSet(key, value) {
-  if (window.storage) {
-    try {
-      const res = await window.storage.set(key, value, false);
-      if (res) return res;
-    } catch (e) { /* fall through to localStorage */ }
+  let cloudOk = true;
+  if (currentUid && window.fbSaveProgress) {
+    try { await window.fbSaveProgress(currentUid, value); }
+    catch (e) { cloudOk = false; }
   }
-  try {
-    localStorage.setItem(key, value);
-    return { key, value };
-  } catch (e) { return null; }
+  // Always also write a local cache, scoped to whichever account (or none) is
+  // active — fast reloads and offline resilience without cross-account leaks.
+  const cacheKey = localCacheKey(key);
+  let localRes = null;
+  if (window.storage) {
+    try { localRes = await window.storage.set(cacheKey, value, false); } catch (e) { /* ignore */ }
+  }
+  if (!localRes) {
+    try { localStorage.setItem(cacheKey, value); localRes = { key, value }; } catch (e) { /* ignore */ }
+  }
+  return (currentUid ? cloudOk : true) ? (localRes || { key, value }) : null;
 }
 
 async function loadProgress() {
@@ -1054,11 +1191,11 @@ function renderTabs() {
       const t = document.createElement('div');
       const locked = idx > progress.unlockedUpTo;
       const done = progress.doneTracks.includes(key);
-      t.className = 'tab' + (!inReview && !inGlossary && key === track ? ' active' : '') + (locked ? ' locked' : '') + (done ? ' done' : '');
+      t.className = 'tab' + (!inReview && !inGlossary && !inFlashcards && !inFlashcardPicker && key === track ? ' active' : '') + (locked ? ' locked' : '') + (done ? ' done' : '');
       t.textContent = (locked ? '🔒 ' : '') + DATA[key].label;
       t.addEventListener('click', () => {
         if (locked) return;
-        inReview = false; inGlossary = false;
+        inReview = false; inGlossary = false; inFlashcards = false; inFlashcardPicker = false;
         track = key; sceneIdx = 0; vocabIdx = 0;
         if (!progress.phase[track]) progress.phase[track] = 'learn';
         renderTabs();
@@ -1073,7 +1210,7 @@ function renderTabs() {
       rt.className = 'review-tab' + (inReview ? ' active' : '');
       rt.innerHTML = '🔁 Repaso' + (dueCount > 0 ? '<span class="badge">' + dueCount + '</span>' : '');
       rt.addEventListener('click', () => {
-        inReview = true; inGlossary = false;
+        inReview = true; inGlossary = false; inFlashcards = false; inFlashcardPicker = false;
         reviewQueue = buildDueQueue();
         reviewPos = 0;
         renderTabs();
@@ -1082,19 +1219,129 @@ function renderTabs() {
       tabsEl.appendChild(rt);
     }
 
+    // Flashcards — always available, any time, regardless of which lesson
+    // you're currently in or its progress state. Opens a picker so you
+    // choose which deck (one lesson, or everything you've learned).
+    const ft = document.createElement('div');
+    ft.className = 'review-tab' + ((inFlashcards || inFlashcardPicker) ? ' active' : '');
+    ft.textContent = '🃏 Tarjetas';
+    ft.addEventListener('click', () => {
+      inFlashcardPicker = true; inFlashcards = false; inReview = false; inGlossary = false;
+      renderTabs();
+      render();
+    });
+    tabsEl.appendChild(ft);
+
     // Glossary — every word/phrase reached so far, searchable, always available
     // once you've unlocked at least one lesson.
     const gt = document.createElement('div');
     gt.className = 'review-tab' + (inGlossary ? ' active' : '');
     gt.textContent = '📖 Glosario';
     gt.addEventListener('click', () => {
-      inGlossary = true; inReview = false;
+      inGlossary = true; inReview = false; inFlashcards = false; inFlashcardPicker = false;
       glossarySearch = '';
       renderTabs();
       render();
     });
     tabsEl.appendChild(gt);
   } catch (e) { showError(e); }
+}
+
+function renderFlashcardPicker() {
+  navRow.style.display = 'none';
+  threadRoot.innerHTML =
+    '<div class="scene-label">🃏 Elige qué repasar</div>' +
+    '<div class="gloss-count">Sin límite — repasa tanto como quieras, en cualquier momento.</div>' +
+    '<div class="gloss-list" id="fcPickerList"></div>';
+
+  const listEl = document.getElementById('fcPickerList');
+
+  const allRow = document.createElement('div');
+  allRow.className = 'gloss-item';
+  allRow.style.cursor = 'pointer';
+  allRow.innerHTML = '<div class="gloss-es">📚 Todo lo aprendido</div><div class="gloss-en">Combina el vocabulario de todas tus lecciones desbloqueadas</div>';
+  allRow.addEventListener('click', () => openFlashcards('ALL'));
+  listEl.appendChild(allRow);
+
+  ORDER.forEach((key, idx) => {
+    if (idx > progress.unlockedUpTo) return;
+    const row = document.createElement('div');
+    row.className = 'gloss-item';
+    row.style.cursor = 'pointer';
+    row.innerHTML = '<div class="gloss-es">' + DATA[key].label + '</div><div class="gloss-en">' + DATA[key].vocab.length + ' frases</div>';
+    row.addEventListener('click', () => openFlashcards(key));
+    listEl.appendChild(row);
+  });
+}
+
+// On-demand flashcards — unlimited repetition, not gated by spaced-repetition
+// scheduling like Repaso. Accessible any time via the persistent tab above,
+// as well as embedded shortcuts inside each lesson.
+function openFlashcards(trackKey) {
+  inFlashcards = true; inFlashcardPicker = false; inReview = false; inGlossary = false;
+  flashcardTrack = trackKey;
+  if (trackKey === 'ALL') {
+    flashcardDeck = [];
+    ORDER.forEach((key, idx) => {
+      if (idx > progress.unlockedUpTo) return;
+      DATA[key].vocab.forEach(v => flashcardDeck.push(v));
+    });
+  } else {
+    flashcardDeck = DATA[trackKey].vocab.slice();
+  }
+  flashcardPos = 0;
+  renderTabs();
+  render();
+}
+
+function renderFlashcards() {
+  navRow.style.display = 'none';
+  const t = T();
+  const deck = flashcardDeck;
+  const item = deck[flashcardPos];
+  const deckLabel = flashcardTrack === 'ALL' ? '📚 Todo lo aprendido' : DATA[flashcardTrack].label;
+  threadRoot.innerHTML =
+    '<div class="scene-label">🃏 Tarjetas — ' + deckLabel + ' (' + (flashcardPos + 1) + ' de ' + deck.length + ')</div>' +
+    '<div class="review-front">' +
+      '<div class="vocab-es">' + item.es + '</div>' +
+      '<div style="margin-top:10px;"><button class="speak" id="fcSpeak" type="button">' + t.listen + '</button></div>' +
+    '</div>' +
+    '<div class="review-answer" id="fcAnswer">' +
+      '<div class="en">' + item.en + '</div>' +
+      (item.example ? '<div class="ex">' + item.example + '</div>' : '') +
+      (item.tip ? '<div class="ex" style="color:#6b7873;font-style:italic;">' + item.tip + '</div>' : '') +
+    '</div>' +
+    '<div class="actions" style="justify-content:center;">' +
+      '<button class="primary" id="fcFlipBtn" type="button">' + t.showAnswer + '</button>' +
+    '</div>' +
+    '<div class="actions" style="justify-content:center; margin-top:14px;">' +
+      '<button class="ghost" id="fcPrev" type="button"' + (flashcardPos === 0 ? ' disabled' : '') + '>' + t.prev + '</button>' +
+      '<button class="ghost" id="fcShuffle" type="button">' + t.shuffle + '</button>' +
+      '<button class="ghost" id="fcNext" type="button"' + (flashcardPos === deck.length - 1 ? ' disabled' : '') + '>' + t.next + '</button>' +
+    '</div>' +
+    '<div class="actions" style="justify-content:center; margin-top:10px;">' +
+      '<button class="ghost" id="fcDoneBtn" type="button">' + t.finishFlashcards + '</button>' +
+    '</div>';
+
+  document.getElementById('fcSpeak').addEventListener('click', () => speak(item.es));
+  document.getElementById('fcFlipBtn').addEventListener('click', () => {
+    document.getElementById('fcAnswer').classList.toggle('show');
+  });
+  document.getElementById('fcPrev').addEventListener('click', () => { if (flashcardPos > 0) { flashcardPos--; renderFlashcards(); } });
+  document.getElementById('fcNext').addEventListener('click', () => { if (flashcardPos < deck.length - 1) { flashcardPos++; renderFlashcards(); } });
+  document.getElementById('fcShuffle').addEventListener('click', () => {
+    for (let i = flashcardDeck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = flashcardDeck[i]; flashcardDeck[i] = flashcardDeck[j]; flashcardDeck[j] = tmp;
+    }
+    flashcardPos = 0;
+    renderFlashcards();
+  });
+  document.getElementById('fcDoneBtn').addEventListener('click', () => {
+    inFlashcards = false;
+    renderTabs();
+    render();
+  });
 }
 
 // Fix: speech was too fast/unclear — slowed down further.
@@ -1167,6 +1414,8 @@ function render() {
     navRow.style.display = 'none';
     if (inGlossary) { renderGlossary(); return; }
     if (inReview) { renderReview(); return; }
+    if (inFlashcardPicker) { renderFlashcardPicker(); return; }
+    if (inFlashcards) { renderFlashcards(); return; }
     const p = phase();
     if (p === 'learn') renderLearn();
     else if (p === 'practice') renderPractice();
@@ -1251,6 +1500,7 @@ function renderLearn() {
     '<div class="gloss-count">Esto incluye TODO — hasta las palabras pequeñas que aparecen en las oraciones de práctica.</div>' +
     '<div class="word-grid" id="allWordsList"></div>' +
     '<div class="actions" style="justify-content:center; margin-top:16px;">' +
+      '<button class="ghost" id="flashcardsBtn" type="button">' + t.flashcards + '</button>' +
       '<button class="primary" id="startPracticeBtn" type="button">' + t.startPractice + '</button>' +
     '</div>';
 
@@ -1276,6 +1526,8 @@ function renderLearn() {
     wordGridEl.appendChild(cell);
   });
 
+  document.getElementById('flashcardsBtn').addEventListener('click', () => openFlashcards(track));
+
   document.getElementById('startPracticeBtn').addEventListener('click', () => {
     try {
       progress.phase[track] = 'practice'; saveProgress(); sceneIdx = 0; render();
@@ -1296,6 +1548,7 @@ function renderPracticeBank() {
 
   threadRoot.innerHTML =
     '<div class="scene-label">' + s.scene + '</div>' +
+    '<button class="speak" id="flashcardsMiniBtn" type="button" style="margin-bottom:10px;">' + t.flashcards + '</button>' +
     '<div class="bubble-them">' +
       '<div>' + s.them + '</div>' +
       '<div class="translation">' + s.themEn + '</div>' +
@@ -1312,6 +1565,7 @@ function renderPracticeBank() {
     '<div class="feedback" id="feedback"></div>';
 
   applyModeClasses();
+  document.getElementById('flashcardsMiniBtn').addEventListener('click', () => openFlashcards(track));
 
   const bankEl = document.getElementById('bank');
   const builderEl = document.getElementById('builder');
@@ -1422,6 +1676,7 @@ function renderPracticeWrite() {
 
   threadRoot.innerHTML =
     '<div class="scene-label">' + s.scene + '</div>' +
+    '<button class="speak" id="flashcardsMiniBtn" type="button" style="margin-bottom:10px;">' + t.flashcards + '</button>' +
     '<div class="bubble-them">' +
       '<div>' + s.them + '</div>' +
       '<div class="translation">' + s.themEn + '</div>' +
@@ -1436,6 +1691,7 @@ function renderPracticeWrite() {
     '<div class="feedback" id="feedback"></div>';
 
   applyModeClasses();
+  document.getElementById('flashcardsMiniBtn').addEventListener('click', () => openFlashcards(track));
 
   const input = document.getElementById('writeInput');
   input.focus();
@@ -1499,11 +1755,13 @@ function renderComplete() {
       '<div class="big">¡Lección completa! 🎉</div>' +
       '<p>Has terminado "' + DATA[track].label + '". Su vocabulario ahora está en tu Repaso diario.</p>' +
       '<div class="actions" style="justify-content:center; margin-top:14px;">' +
+        '<button class="ghost" id="flashcardsBtn" type="button">' + t.flashcards + '</button>' +
         '<button class="ghost" id="reviewBtn" type="button">' + t.reviewLesson + '</button>' +
         (hasNext ? '<button class="primary" id="nextLessonBtn" type="button">' + t.nextLessonBtn + '</button>' : '') +
       '</div>' +
     '</div>';
 
+  document.getElementById('flashcardsBtn').addEventListener('click', () => openFlashcards(track));
   document.getElementById('reviewBtn').addEventListener('click', () => {
     progress.phase[track] = 'practice'; sceneIdx = 0; render();
   });
@@ -1541,17 +1799,119 @@ try {
   renderTabs();
   document.getElementById('saveBtn').addEventListener('click', manualSave);
   document.getElementById('saveBtn').textContent = T().saveNow;
-  loadProgress().then(() => {
+} catch (e) { showError(e); }
+
+async function startApp() {
+  try {
+    document.getElementById('authGate').style.display = 'none';
+    document.getElementById('appMain').style.display = 'block';
+    renderAccountRow();
+    await loadProgress();
     if (!progress.phase[track]) progress.phase[track] = 'learn';
     renderTabs();
     render();
-  }).catch(showError);
-} catch (e) { showError(e); }
+  } catch (e) { showError(e); }
+}
+
+function resetInMemoryProgress() {
+  progress = { xp: 0, streak: 0, lastActiveDate: null, unlockedUpTo: 0, phase: {}, doneTracks: [], reviewState: {} };
+  track = ORDER[0]; sceneIdx = 0; vocabIdx = 0; inReview = false; inGlossary = false; inFlashcards = false; inFlashcardPicker = false;
+}
+
+function renderAccountRow() {
+  const row = document.getElementById('accountRow');
+  const footer = document.getElementById('footerNote');
+  if (currentUid && window.__authEmail) {
+    row.innerHTML = '<span>👤 ' + window.__authEmail + '</span><span class="signout" id="signOutLink">Cerrar sesión</span>';
+    document.getElementById('signOutLink').addEventListener('click', async () => {
+      try { if (window.fbSignOut) await window.fbSignOut(); } catch (e) { /* ignore */ }
+    });
+    footer.textContent = 'Tu progreso se guarda en tu cuenta — disponible en cualquier dispositivo.';
+  } else {
+    row.innerHTML = '';
+    footer.textContent = 'Tu progreso se guarda en este navegador.';
+  }
+}
+
+function renderAuthGate(mode) {
+  mode = mode || 'signin';
+  document.getElementById('appMain').style.display = 'none';
+  const gate = document.getElementById('authGate');
+  gate.style.display = 'block';
+  const isSignIn = mode === 'signin';
+  gate.innerHTML =
+    '<h2>Charlemos</h2>' +
+    '<p>' + (isSignIn ? 'Inicia sesión para guardar y sincronizar tu progreso.' : 'Crea una cuenta para guardar tu progreso.') + '</p>' +
+    '<input type="email" id="authEmail" class="auth-input" placeholder="Email" autocomplete="email">' +
+    '<input type="password" id="authPassword" class="auth-input" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="' + (isSignIn ? 'current-password' : 'new-password') + '">' +
+    '<button class="primary" id="authSubmitBtn" type="button" style="width:100%;">' + (isSignIn ? 'Iniciar sesión' : 'Crear cuenta') + '</button>' +
+    '<div class="auth-error" id="authError"></div>' +
+    '<div class="auth-switch" id="authSwitch">' + (isSignIn ? '¿No tienes cuenta? Créala aquí' : '¿Ya tienes cuenta? Inicia sesión') + '</div>' +
+    '<div class="auth-guest" id="authGuest">Continuar sin cuenta (se guarda solo en este navegador)</div>';
+
+  document.getElementById('authSwitch').addEventListener('click', () => renderAuthGate(isSignIn ? 'signup' : 'signin'));
+  document.getElementById('authGuest').addEventListener('click', () => { currentUid = null; startApp(); });
+
+  document.getElementById('authSubmitBtn').addEventListener('click', async () => {
+    const email = document.getElementById('authEmail').value.trim();
+    const pw = document.getElementById('authPassword').value;
+    const errEl = document.getElementById('authError');
+    errEl.textContent = '';
+    if (!email || !pw) { errEl.textContent = 'Escribe tu email y contraseña.'; return; }
+    try {
+      if (isSignIn) await window.fbSignIn(email, pw);
+      else await window.fbSignUp(email, pw);
+      // onAuthChange listener below picks up the result and calls startApp()
+    } catch (e) {
+      const msgs = {
+        'auth/wrong-password': 'Contraseña incorrecta.',
+        'auth/user-not-found': 'No existe una cuenta con ese email.',
+        'auth/email-already-in-use': 'Ya existe una cuenta con ese email.',
+        'auth/weak-password': 'La contraseña necesita al menos 6 caracteres.',
+        'auth/invalid-email': 'Ese email no es válido.'
+      };
+      errEl.textContent = msgs[e.code] || ('Error: ' + (e.message || e.code || e));
+    }
+  });
+}
+
+function waitForFirebaseBridge(maxWaitMs) {
+  return new Promise(resolve => {
+    const start = Date.now();
+    (function poll() {
+      if (window.__firebaseBridgeReady || Date.now() - start > maxWaitMs) return resolve(!!window.__firebaseBridgeReady);
+      setTimeout(poll, 50);
+    })();
+  });
+}
+
+(async function bootstrap() {
+  await waitForFirebaseBridge(3000); // generous — this is a one-time network fetch of the Firebase SDK
+  if (window.__firebaseConfigured && window.fbOnAuthChange) {
+    window.fbOnAuthChange((user) => {
+      const wasLoggedIn = !!currentUid;
+      if (user) {
+        currentUid = user.uid;
+        window.__authEmail = user.email;
+        resetInMemoryProgress();
+        startApp();
+      } else {
+        currentUid = null;
+        window.__authEmail = null;
+        if (wasLoggedIn) resetInMemoryProgress(); // signed out — don't leak previous account's data
+        renderAuthGate('signin');
+      }
+    });
+  } else {
+    // Firebase not configured — behave exactly as before (local-only, no gate)
+    startApp();
+  }
+})();
 
 // Debug hook — if something ever breaks, open the browser console and run
 // window.__charlemosDebug.getState() to see exactly what's happening.
 window.__charlemosDebug = {
   DATA, ORDER,
-  getState: () => ({ track, sceneIdx, vocabIdx, phase: phase(), inReview, progress, placed })
+  getState: () => ({ track, sceneIdx, vocabIdx, phase: phase(), inReview, progress, placed, currentUid })
 };
 </script></body></html>
