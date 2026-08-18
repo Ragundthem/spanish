@@ -82,6 +82,10 @@
   .word-es { display: block; font-weight: 700; color: var(--teal); font-size: 13.5px; }
   .word-en { display: block; font-size: 11.5px; color: #6b7873; }
 
+  .transcript { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+  .t-them { background: #EFE7D8; border-radius: 12px 12px 12px 3px; padding: 8px 12px; font-size: 14px; margin-bottom: 6px; max-width: 85%; }
+  .t-you { background: var(--teal); color: white; border-radius: 12px 12px 3px 12px; padding: 8px 12px; font-size: 14px; margin-bottom: 10px; max-width: 85%; margin-left: auto; text-align: right; }
+
   .auth-gate {
     background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
     padding: 30px 24px; max-width: 400px; margin: 40px auto; text-align: center;
@@ -282,7 +286,7 @@ function showError(err) {
 }
 window.addEventListener('error', (e) => showError(e.error || e.message));
 
-const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida', 'pasatiempos', 'decompras', 'lahora', 'gustos', 'preguntas', 'pasado', 'futuro', 'pronombres', 'imperfecto', 'direcciones', 'clima', 'salud'];
+const ORDER = ['cero', 'saludos', 'sentimientos', 'cotidiano', 'numeros', 'familia', 'rutina', 'comida', 'pasatiempos', 'decompras', 'lahora', 'gustos', 'preguntas', 'pasado', 'futuro', 'pronombres', 'imperfecto', 'direcciones', 'clima', 'salud', 'trabajo'];
 
 const DATA = {
   cero: {
@@ -706,6 +710,42 @@ const DATA = {
       { scene: "En una emergencia real", them: "¡Alguien se cayó!", themEn: "Someone fell!", promptEn: "Say: It's an emergency! Call an ambulance!", promptEs: "Reacciona a la emergencia.", bank: ["¡Es", "una", "emergencia!", "¡Llame", "a", "una", "ambulancia!", "nunca"], answer: ["¡Es", "una", "emergencia!", "¡Llame", "a", "una", "ambulancia!"], note: "This is genuinely life-relevant Spanish — worth over-learning even though it's a heavier topic." },
       { scene: "Reto final: en la sala de emergencias (más difícil)", them: "¿Qué le pasa, y qué necesita?", themEn: "What's wrong, and what do you need?", promptEn: "Say: My head hurts, I have a fever, and I need a doctor.", promptEs: "Describe todo tu problema de salud.", bank: ["Me", "duele", "la", "cabeza,", "tengo", "fiebre,", "y", "necesito", "un", "médico.", "nunca"], answer: ["Me", "duele", "la", "cabeza,", "tengo", "fiebre,", "y", "necesito", "un", "médico."], note: "Stacks three different health-expression patterns (doler, tener, necesitar) — exactly what you'd need to say at a real clinic." }
     ]
+  },
+  trabajo: {
+    label: "20 · Español profesional",
+    vocab: [
+      { es: "la reunión / el jefe / la oficina", en: "the meeting / the boss / the office", tip: "" },
+      { es: "¿Podría...?", en: "Could you...?", tip: "Conditional of poder — the standard polite way to ask for something at work." },
+      { es: "Necesitaría / Me gustaría", en: "I would need / I would like", tip: "Conditional tense (regular endings on the full infinitive: necesitar+ía, gustar+ía) — softer and more professional than \"necesito/quiero.\"" },
+      { es: "Envíe / Complete / Revise", en: "Send / Complete / Review (formal commands)", tip: "Formal \"usted\" commands: take the yo-form, drop the -o, and for -ar verbs add -e (envío→envíe); for -er/-ir verbs add -a." },
+      { es: "el informe / el correo electrónico / el proyecto", en: "the report / the email / the project", tip: "" },
+      { es: "la fecha límite", en: "the deadline", tip: "" },
+      { es: "colaborar / reunirse con", en: "to collaborate / to meet with", tip: "" },
+      { es: "Claro que sí / Con gusto", en: "Of course / Gladly", tip: "Professional, warm ways to agree to a request." },
+      { es: "¿Tiene un momento?", en: "Do you have a moment?", tip: "Formal — matches \"usted,\" the expected register in most workplace Spanish with people you don't know well." }
+    ],
+    scenes: [
+      { scene: "Pidiendo ayuda formalmente", them: "¿Podría ayudarme con el proyecto?", themEn: "Could you help me with the project?", promptEn: "Say: Of course, I would love to.", promptEs: "Acepta con cortesía.", bank: ["Claro", "que", "sí,", "me", "encantaría.", "no", "nunca"], answer: ["Claro", "que", "sí,", "me", "encantaría."], note: "\"Me encantaría\" (I would love to) — conditional of encantar, the stronger cousin of gustar." },
+      { scene: "Pidiendo más tiempo", them: "Necesito el informe para mañana.", themEn: "I need the report by tomorrow.", promptEn: "Say: I would need more time, please.", promptEs: "Pide más tiempo con cortesía.", bank: ["Necesitaría", "más", "tiempo,", "por", "favor.", "nunca"], answer: ["Necesitaría", "más", "tiempo,", "por", "favor."], note: "\"Necesitaría\" (conditional) is noticeably softer than the blunt \"necesito\" — better for pushing back politely at work." },
+      { scene: "Recibiendo una instrucción formal", them: "Envíe el correo antes de las cinco.", themEn: "Send the email before five.", promptEn: "Say: Of course, I'll send it now.", promptEs: "Confirma la instrucción.", bank: ["Claro,", "lo", "envío", "ahora.", "nunca"], answer: ["Claro,", "lo", "envío", "ahora."], note: "\"Envíe\" is the formal usted command; you reply with the regular present tense (envío), not another command." },
+      { scene: "Ofreciendo tu tiempo", them: "¿Tiene un momento?", themEn: "Do you have a moment?", promptEn: "Say: Yes, of course. How can I help you?", promptEs: "Responde formalmente.", bank: ["Sí,", "claro.", "¿Cómo", "puedo", "ayudarle?", "nunca"], answer: ["Sí,", "claro.", "¿Cómo", "puedo", "ayudarle?"], note: "\"Ayudarle\" (not \"ayudarte\") — the \"le\" matches the formal \"usted\" register of the whole exchange." },
+      {
+        scene: "Una reunión de equipo (conversación completa)",
+        turns: [
+          { them: "Buenos días. ¿Tiene un momento para hablar del proyecto?", themEn: "Good morning. Do you have a moment to talk about the project?", promptEn: "Say: Yes, of course. What do you need?", promptEs: "Responde formalmente y pregunta qué necesita.", bank: ["Sí,", "claro.", "¿Qué", "necesita?", "no", "nunca"], answer: ["Sí,", "claro.", "¿Qué", "necesita?"], note: "Opening a formal work conversation — confirm availability, then invite them to continue." },
+          { them: "Necesito el informe antes del viernes.", themEn: "I need the report before Friday.", promptEn: "Say: I would need more time. Could I send it Monday?", promptEs: "Pide más tiempo y propone una fecha.", bank: ["Necesitaría", "más", "tiempo.", "¿Podría", "enviarlo", "el", "lunes?", "nunca", "hoy"], answer: ["Necesitaría", "más", "tiempo.", "¿Podría", "enviarlo", "el", "lunes?"], note: "Two conditional forms back to back — necesitaría (soften a limitation) and podría (propose an alternative) — this is how real negotiation sounds in professional Spanish." },
+          { them: "Está bien, pero envíe un correo si hay problemas.", themEn: "That's fine, but send an email if there are problems.", promptEn: "Say: Of course, I'll send it right away if something happens.", promptEs: "Confirma que avisarás si hay problemas.", bank: ["Claro,", "lo", "envío", "enseguida", "si", "algo", "pasa.", "nunca", "mañana"], answer: ["Claro,", "lo", "envío", "enseguida", "si", "algo", "pasa."], note: "\"Si algo pasa\" (if something happens) — a simple present-tense conditional clause, very common in workplace promises." },
+          { them: "Perfecto. Gracias por su colaboración.", themEn: "Perfect. Thanks for your collaboration.", promptEn: "Say: You're welcome. See you Monday.", promptEs: "Cierra la conversación educadamente.", bank: ["De", "nada.", "Nos", "vemos", "el", "lunes.", "nunca", "hoy"], answer: ["De", "nada.", "Nos", "vemos", "el", "lunes."], note: "A clean, warm close — \"nos vemos\" (see you) is the standard way to end a professional exchange without sounding cold." }
+        ]
+      },
+      {
+        scene: "Reto final: revisando un informe (más difícil)",
+        turns: [
+          { them: "¿Podría revisar el informe antes de la reunión?", themEn: "Could you review the report before the meeting?", promptEn: "Say: Of course, I would need it by this afternoon.", promptEs: "Acepta y pide un plazo.", bank: ["Claro,", "lo", "necesitaría", "esta", "tarde.", "nunca"], answer: ["Claro,", "lo", "necesitaría", "esta", "tarde."], note: "Accepting a request while still setting your own condition — very natural, very professional." },
+          { them: "Perfecto, se lo envío ahora.", themEn: "Perfect, I'll send it to you now.", promptEn: "Say: Thank you very much, I'll review it right away.", promptEs: "Agradece y confirma la acción.", bank: ["Muchas", "gracias,", "lo", "reviso", "enseguida.", "nunca"], answer: ["Muchas", "gracias,", "lo", "reviso", "enseguida."], note: "Closing out a two-step professional exchange — gratitude plus a concrete next action." }
+        ]
+      }
+    ]
   }
 };
 
@@ -810,7 +850,16 @@ const WORD_GLOSSARY = {
   "viajar": "to travel", "viaje": "trip", "vida": "life", "viento": "wind", "viven": "they live",
   "vivirás": "you will live", "viviré": "I will live", "vivo": "I live", "viví": "I lived",
   "vivía": "I/he/she used to live", "vivías": "you used to live", "voy": "I go",
-  "vámonos": "let's go", "y": "and", "él": "he"
+  "vámonos": "let's go", "y": "and", "él": "he",
+  "podría": "could you / I could", "ayudarme": "to help me", "proyecto": "project",
+  "claro": "of course", "encantaría": "would love to", "informe": "report",
+  "necesitaría": "I would need", "envíe": "send (formal command)", "correo": "mail",
+  "envío": "I send", "momento": "moment", "puedo": "I can", "ayudarle": "to help you (formal)",
+  "del": "of the (de + el)", "viernes": "Friday", "enviarlo": "to send it",
+  "lunes": "Monday", "si": "if", "hay": "there is / there are", "enseguida": "right away",
+  "perfecto": "perfect", "su": "your (formal) / his / her", "colaboración": "collaboration",
+  "vemos": "we see — nos vemos = see you", "revisar": "to review", "muchas": "many — muchas gracias",
+  "reviso": "I review"
 };
 
 function tokenizeSp(str) {
@@ -821,9 +870,13 @@ function tokenizeSp(str) {
 // banks — not just the curated phrase list — with a translation for each.
 function buildFullWordList(trackKey) {
   const seen = new Map(); // lowercase -> display form (first occurrence casing)
+  function absorb(entry) {
+    tokenizeSp(entry.them).forEach(w => { const k = w.toLowerCase(); if (!seen.has(k)) seen.set(k, w); });
+    entry.bank.forEach(bw => tokenizeSp(bw).forEach(w => { const k = w.toLowerCase(); if (!seen.has(k)) seen.set(k, w); }));
+  }
   DATA[trackKey].scenes.forEach(s => {
-    tokenizeSp(s.them).forEach(w => { const k = w.toLowerCase(); if (!seen.has(k)) seen.set(k, w); });
-    s.bank.forEach(bw => tokenizeSp(bw).forEach(w => { const k = w.toLowerCase(); if (!seen.has(k)) seen.set(k, w); }));
+    if (s.turns) s.turns.forEach(absorb);
+    else absorb(s);
   });
   const words = [...seen.entries()].map(([lower, display]) => ({
     es: display,
@@ -837,6 +890,7 @@ function buildFullWordList(trackKey) {
 let currentMode = 'en';
 let track = ORDER[0];
 let sceneIdx = 0;
+let turnIdx = 0; // position within a multi-turn scene (real back-and-forth dialogue)
 let vocabIdx = 0;
 let placed = [];       // array of {word, bankPos}
 let chipElements = []; // DOM refs for current practice bank, indexed by bankPos
@@ -929,7 +983,7 @@ function applyChromeLabels() {
     setText('checkBtn', t.check);
     setText('clearBtn', t.clear);
     setText('tryAgainBtn', t.tryAgain);
-    const last = sceneIdx === DATA[track].scenes.length - 1;
+    const last = sceneIdx === DATA[track].scenes.length - 1 && isLastTurn(DATA[track].scenes[sceneIdx]);
     nextBtn.textContent = last ? t.finishLesson : t.next;
     prevBtn.textContent = t.prev;
   } else if (p === 'done') {
@@ -1155,6 +1209,20 @@ function normalizeForCompare(s) {
     .trim();
 }
 
+// A scene is either single-turn (them/promptEn/bank/answer/note directly on
+// it, as every existing lesson uses) or multi-turn (a `turns` array — a real
+// back-and-forth conversation). This lets both formats share the same
+// practice-rendering code below.
+function currentTurn(scene) {
+  return scene.turns ? scene.turns[turnIdx] : scene;
+}
+function turnCount(scene) {
+  return scene.turns ? scene.turns.length : 1;
+}
+function isLastTurn(scene) {
+  return turnIdx >= turnCount(scene) - 1;
+}
+
 function seedReviewForTrack(trackKey) {
   DATA[trackKey].vocab.forEach((v, i) => {
     const key = trackKey + '|' + i;
@@ -1196,7 +1264,7 @@ function renderTabs() {
       t.addEventListener('click', () => {
         if (locked) return;
         inReview = false; inGlossary = false; inFlashcards = false; inFlashcardPicker = false;
-        track = key; sceneIdx = 0; vocabIdx = 0;
+        track = key; sceneIdx = 0; turnIdx = 0; vocabIdx = 0;
         if (!progress.phase[track]) progress.phase[track] = 'learn';
         renderTabs();
         render();
@@ -1530,7 +1598,7 @@ function renderLearn() {
 
   document.getElementById('startPracticeBtn').addEventListener('click', () => {
     try {
-      progress.phase[track] = 'practice'; saveProgress(); sceneIdx = 0; render();
+      progress.phase[track] = 'practice'; saveProgress(); sceneIdx = 0; turnIdx = 0; render();
     } catch (e) { showError(e); }
   });
 }
@@ -1543,19 +1611,35 @@ function renderPractice() {
 function renderPracticeBank() {
   navRow.style.display = 'flex';
   const s = DATA[track].scenes[sceneIdx];
+  const turn = currentTurn(s);
+  const multi = !!s.turns;
   const t = T();
   placed = []; checked = false; chipElements = [];
 
+  // Build a compact transcript of the turns already completed in this scene,
+  // so a multi-turn conversation actually reads like a growing exchange.
+  let transcriptHtml = '';
+  if (multi && turnIdx > 0) {
+    transcriptHtml = '<div class="transcript" id="transcript">';
+    for (let i = 0; i < turnIdx; i++) {
+      transcriptHtml +=
+        '<div class="t-them">' + s.turns[i].them + '</div>' +
+        '<div class="t-you">' + s.turns[i].answer.join(' ') + '</div>';
+    }
+    transcriptHtml += '</div>';
+  }
+
   threadRoot.innerHTML =
-    '<div class="scene-label">' + s.scene + '</div>' +
+    '<div class="scene-label">' + s.scene + (multi ? ' — turno ' + (turnIdx + 1) + ' de ' + turnCount(s) : '') + '</div>' +
     '<button class="speak" id="flashcardsMiniBtn" type="button" style="margin-bottom:10px;">' + t.flashcards + '</button>' +
+    transcriptHtml +
     '<div class="bubble-them">' +
-      '<div>' + s.them + '</div>' +
-      '<div class="translation">' + s.themEn + '</div>' +
+      '<div>' + turn.them + '</div>' +
+      '<div class="translation">' + turn.themEn + '</div>' +
       '<button class="speak" id="speakThemBtn" type="button" style="margin-top:8px;">' + t.listen + '</button>' +
     '</div>' +
-    '<div class="prompt-en">' + s.promptEn + '</div>' +
-    '<div class="prompt-es">' + s.promptEs + '</div>' +
+    '<div class="prompt-en">' + turn.promptEn + '</div>' +
+    '<div class="prompt-es">' + turn.promptEs + '</div>' +
     '<div class="builder" id="builder"></div>' +
     '<div class="bank" id="bank"></div>' +
     '<div class="actions" id="practiceActions">' +
@@ -1572,7 +1656,7 @@ function renderPracticeBank() {
 
   // shuffle a list of {word, bankPos} so duplicate words (e.g. "cinco, cinco, cinco")
   // are tracked by position, not by text — fixes the "can't reuse a word" bug.
-  const order = s.bank.map((word, i) => ({ word, bankPos: i }));
+  const order = s.bank ? s.bank.map((word, i) => ({ word, bankPos: i })) : turn.bank.map((word, i) => ({ word, bankPos: i }));
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     const tmp = order[i]; order[i] = order[j]; order[j] = tmp;
@@ -1612,7 +1696,7 @@ function renderPracticeBank() {
 
   drawBuilder();
 
-  document.getElementById('speakThemBtn').addEventListener('click', () => speak(s.them));
+  document.getElementById('speakThemBtn').addEventListener('click', () => speak(turn.them));
   document.getElementById('clearBtn').addEventListener('click', () => {
     if (checked) return;
     placed = [];
@@ -1625,7 +1709,7 @@ function renderPracticeBank() {
   document.getElementById('checkBtn').addEventListener('click', () => {
     try {
       const built = placed.map(p => p.word);
-      const correct = JSON.stringify(built) === JSON.stringify(s.answer);
+      const correct = JSON.stringify(built) === JSON.stringify(turn.answer);
       const fb = document.getElementById('feedback');
       const t2 = T();
       fb.classList.add('show');
@@ -1633,13 +1717,13 @@ function renderPracticeBank() {
         checked = true;
         fb.classList.add('good'); fb.classList.remove('bad');
         progress.xp += 10; saveProgress(); renderStats();
-        fb.innerHTML = '<strong>' + t2.correct + '</strong> "' + s.answer.join(' ') + '"<div class="note">' + s.note + '</div><div class="xp">+10 XP</div>';
-        speak(s.answer.join(' '));
+        fb.innerHTML = '<strong>' + t2.correct + '</strong> "' + turn.answer.join(' ') + '"<div class="note">' + turn.note + '</div><div class="xp">+10 XP</div>';
+        speak(turn.answer.join(' '));
         document.getElementById('checkBtn').disabled = true;
       } else {
         // do NOT lock the exercise — let them try again immediately
         fb.classList.add('bad'); fb.classList.remove('good');
-        fb.innerHTML = '<strong>' + t2.almost + '</strong> "' + s.answer.join(' ') + '"<div class="note">' + s.note + '</div>';
+        fb.innerHTML = '<strong>' + t2.almost + '</strong> "' + turn.answer.join(' ') + '"<div class="note">' + turn.note + '</div>';
         const actions = document.getElementById('practiceActions');
         if (!document.getElementById('tryAgainBtn')) {
           const retryBtn = document.createElement('button');
@@ -1662,7 +1746,7 @@ function renderPracticeBank() {
 
   prevBtn.disabled = sceneIdx === 0;
   nextBtn.disabled = false;
-  nextBtn.textContent = sceneIdx === DATA[track].scenes.length - 1 ? t.finishLesson : t.next;
+  nextBtn.textContent = (sceneIdx === DATA[track].scenes.length - 1 && isLastTurn(s)) ? t.finishLesson : t.next;
   prevBtn.textContent = t.prev;
 }
 
@@ -1671,19 +1755,33 @@ function renderPracticeBank() {
 function renderPracticeWrite() {
   navRow.style.display = 'flex';
   const s = DATA[track].scenes[sceneIdx];
+  const turn = currentTurn(s);
+  const multi = !!s.turns;
   const t = T();
   checked = false;
 
+  let transcriptHtml = '';
+  if (multi && turnIdx > 0) {
+    transcriptHtml = '<div class="transcript" id="transcript">';
+    for (let i = 0; i < turnIdx; i++) {
+      transcriptHtml +=
+        '<div class="t-them">' + s.turns[i].them + '</div>' +
+        '<div class="t-you">' + s.turns[i].answer.join(' ') + '</div>';
+    }
+    transcriptHtml += '</div>';
+  }
+
   threadRoot.innerHTML =
-    '<div class="scene-label">' + s.scene + '</div>' +
+    '<div class="scene-label">' + s.scene + (multi ? ' — turno ' + (turnIdx + 1) + ' de ' + turnCount(s) : '') + '</div>' +
     '<button class="speak" id="flashcardsMiniBtn" type="button" style="margin-bottom:10px;">' + t.flashcards + '</button>' +
+    transcriptHtml +
     '<div class="bubble-them">' +
-      '<div>' + s.them + '</div>' +
-      '<div class="translation">' + s.themEn + '</div>' +
+      '<div>' + turn.them + '</div>' +
+      '<div class="translation">' + turn.themEn + '</div>' +
       '<button class="speak" id="speakThemBtn" type="button" style="margin-top:8px;">' + t.listen + '</button>' +
     '</div>' +
-    '<div class="prompt-en">' + s.promptEn + '</div>' +
-    '<div class="prompt-es">' + s.promptEs + '</div>' +
+    '<div class="prompt-en">' + turn.promptEn + '</div>' +
+    '<div class="prompt-es">' + turn.promptEs + '</div>' +
     '<input type="text" id="writeInput" class="write-input" placeholder="' + t.writePlaceholder + '" autocomplete="off" autocapitalize="off" spellcheck="false">' +
     '<div class="actions" id="practiceActions">' +
       '<button class="primary" id="checkBtn" type="button">' + t.check + '</button>' +
@@ -1696,13 +1794,13 @@ function renderPracticeWrite() {
   const input = document.getElementById('writeInput');
   input.focus();
 
-  document.getElementById('speakThemBtn').addEventListener('click', () => speak(s.them));
+  document.getElementById('speakThemBtn').addEventListener('click', () => speak(turn.them));
 
   function doCheck() {
     try {
       if (checked) return;
       const userText = input.value;
-      const correctText = s.answer.join(' ');
+      const correctText = turn.answer.join(' ');
       const correct = normalizeForCompare(userText) === normalizeForCompare(correctText);
       const fb = document.getElementById('feedback');
       const t2 = T();
@@ -1711,13 +1809,13 @@ function renderPracticeWrite() {
         checked = true;
         fb.classList.add('good'); fb.classList.remove('bad');
         progress.xp += 15; saveProgress(); renderStats(); // free-write pays more XP — it's the harder skill
-        fb.innerHTML = '<strong>' + t2.correct + '</strong> "' + correctText + '"<div class="note">' + s.note + '</div><div class="xp">+15 XP</div>';
+        fb.innerHTML = '<strong>' + t2.correct + '</strong> "' + correctText + '"<div class="note">' + turn.note + '</div><div class="xp">+15 XP</div>';
         speak(correctText);
         document.getElementById('checkBtn').disabled = true;
         input.disabled = true;
       } else {
         fb.classList.add('bad'); fb.classList.remove('good');
-        fb.innerHTML = '<strong>' + t2.almost + '</strong> "' + correctText + '"<div class="note">' + s.note + '</div>';
+        fb.innerHTML = '<strong>' + t2.almost + '</strong> "' + correctText + '"<div class="note">' + turn.note + '</div>';
         const actions = document.getElementById('practiceActions');
         if (!document.getElementById('tryAgainBtn')) {
           const retryBtn = document.createElement('button');
@@ -1742,7 +1840,7 @@ function renderPracticeWrite() {
 
   prevBtn.disabled = sceneIdx === 0;
   nextBtn.disabled = false;
-  nextBtn.textContent = sceneIdx === DATA[track].scenes.length - 1 ? t.finishLesson : t.next;
+  nextBtn.textContent = (sceneIdx === DATA[track].scenes.length - 1 && isLastTurn(s)) ? t.finishLesson : t.next;
   prevBtn.textContent = t.prev;
 }
 
@@ -1763,7 +1861,7 @@ function renderComplete() {
 
   document.getElementById('flashcardsBtn').addEventListener('click', () => openFlashcards(track));
   document.getElementById('reviewBtn').addEventListener('click', () => {
-    progress.phase[track] = 'practice'; sceneIdx = 0; render();
+    progress.phase[track] = 'practice'; sceneIdx = 0; turnIdx = 0; render();
   });
   const nb = document.getElementById('nextLessonBtn');
   if (nb) nb.addEventListener('click', () => {
@@ -1771,14 +1869,19 @@ function renderComplete() {
     track = ORDER[idx + 1];
     progress.unlockedUpTo = Math.max(progress.unlockedUpTo, idx + 1);
     if (!progress.phase[track]) progress.phase[track] = 'learn';
-    vocabIdx = 0; sceneIdx = 0;
+    vocabIdx = 0; sceneIdx = 0; turnIdx = 0;
     saveProgress(); renderTabs(); render();
   });
 }
 
-prevBtn.addEventListener('click', () => { if (sceneIdx > 0) { sceneIdx--; renderPractice(); } });
+prevBtn.addEventListener('click', () => { if (sceneIdx > 0) { sceneIdx--; turnIdx = 0; renderPractice(); } });
 nextBtn.addEventListener('click', () => {
   try {
+    const s = DATA[track].scenes[sceneIdx];
+    if (!isLastTurn(s)) {
+      turnIdx++; renderPractice(); return;
+    }
+    turnIdx = 0;
     if (sceneIdx < DATA[track].scenes.length - 1) { sceneIdx++; renderPractice(); }
     else {
       if (!progress.doneTracks.includes(track)) {
@@ -1815,7 +1918,7 @@ async function startApp() {
 
 function resetInMemoryProgress() {
   progress = { xp: 0, streak: 0, lastActiveDate: null, unlockedUpTo: 0, phase: {}, doneTracks: [], reviewState: {} };
-  track = ORDER[0]; sceneIdx = 0; vocabIdx = 0; inReview = false; inGlossary = false; inFlashcards = false; inFlashcardPicker = false;
+  track = ORDER[0]; sceneIdx = 0; turnIdx = 0; vocabIdx = 0; inReview = false; inGlossary = false; inFlashcards = false; inFlashcardPicker = false;
 }
 
 function renderAccountRow() {
@@ -1912,6 +2015,6 @@ function waitForFirebaseBridge(maxWaitMs) {
 // window.__charlemosDebug.getState() to see exactly what's happening.
 window.__charlemosDebug = {
   DATA, ORDER,
-  getState: () => ({ track, sceneIdx, vocabIdx, phase: phase(), inReview, progress, placed, currentUid })
+  getState: () => ({ track, sceneIdx, turnIdx, vocabIdx, phase: phase(), inReview, progress, placed, currentUid })
 };
 </script></body></html>
